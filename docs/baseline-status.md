@@ -40,8 +40,8 @@ ktkwmr/NoteNamer（コミット `0c5c461`）からコピーして作ったので
 | 2-8 | LICENSE | ✅ | AGPL-3.0（homr のライセンス本文） |
 | 2-9 | CLAUDE.md | ✅ | |
 | 2-10 | バージョン番号なし・キャッシュ名固定 | ✅ | 画面にバージョンは出さない。エンジンだけはフォルダ名でバージョン管理（`engine/v4/`、中身を変えたら上げる） |
-| 2-11 | Cloudflare に接続・ルート設定 | 👤 待ち | Worker 名は `sheetmusicfingerings`。`main` の `wrangler.jsonc` は名前と Route を直してあるので、Note Namer の Route とは重ならない |
-| 2-13 | 自動デプロイの確認 | 👤 待ち | 接続後に確認 |
+| 2-11 | Cloudflare に接続・ルート設定 | ⚠️ | 2026-12-23 に運営者がリポジトリを接続。Production branch が `main` かは未確認。Worker 名は `sheetmusicfingerings`。`main` の `wrangler.jsonc` は名前と Route を直してあるので、Note Namer の Route とは重ならない |
+| 2-13 | 自動デプロイの確認 | 👤 待ち | PR 1 のマージ後に、`main` のビルドが本番に出たかを確認 |
 | 2-14 | 2 つ目以降のアプリの設定 | ⚠️ | sitemap は `public/sheetmusicfingerings/sitemap.xml`。`ktkwmr/ktkwmr.com` の `robots.txt` への追加は公開時 |
 | 2-15 | トップページ | — | `ktkwmr/ktkwmr.com` |
 | 2-16 | トップページへのアプリの追加 | ❌ | 公開時に `ktkwmr/ktkwmr.com` へ PR（`docs/handoff.md` の手順 7） |
