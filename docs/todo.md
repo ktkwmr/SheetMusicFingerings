@@ -2,9 +2,6 @@
 
 仕様は `docs/handoff.md`。済んだものから消す。
 
-## 受け取り待ち（人間）
-- `docs/fingerings.json`・`docs/prototype/fingering-draw.mjs`・`docs/img/`（引き継ぎ資料と同じフォルダのファイル）。セッションには資料の本文だけが届いた。運指は記憶で作らない決まりなので、**`fingerings.json` がないと PR 2 を始められない**。
-
 ## Note Namer から引き継いだまま、あとで直すもの
 | もの | いつ |
 |---|---|
