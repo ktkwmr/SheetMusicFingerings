@@ -4,7 +4,7 @@
 // (cache first) so the app also reads scores offline.
 const PREFIX = "sheetmusicfingerings-";
 const CACHE = PREFIX + "cache";
-const CORE = ["./", "index.html", "ja/", "omr-worker.mjs", "score-model.mjs", "fragments.mjs", "note-names.mjs", "fingerings.mjs", "fingerings.json", "export-pages.mjs", "editor.mjs", "manifest.json", "THIRD_PARTY_LICENSES.md", "sample/twinkle.musicxml", "sample/twinkle-ja.musicxml",
+const CORE = ["./", "index.html", "ja/", "omr-worker.mjs", "score-model.mjs", "parts.mjs", "monophonic.mjs", "note-names.mjs", "fingerings.mjs", "fingerings.json", "export-pages.mjs", "editor.mjs", "manifest.json", "THIRD_PARTY_LICENSES.md", "sample/twinkle.musicxml", "sample/twinkle-ja.musicxml",
   "vendor/opensheetmusicdisplay.min.js", "vendor/pdf.min.mjs", "vendor/pdf.worker.min.mjs", "usage-events.js"];
 
 self.addEventListener("install", (event) => {

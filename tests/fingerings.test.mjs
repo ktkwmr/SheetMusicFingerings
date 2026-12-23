@@ -101,5 +101,11 @@ test("addSlots: a marker and blanks under the top note of a chord; nothing under
     `<note><rest/><duration>1</duration></note></measure></part></score-partwise>`;
   const doc = new DOMParser().parseFromString(FG.addSlots(NN.addNoteNames(xml, "letter")), "application/xml");
   const texts = Array.from(doc.querySelectorAll("note")).map((n) => Array.from(n.querySelectorAll("lyric")).map((l) => l.getAttribute("number") + l.textContent.replace("single", "").trim()));
-  assert.deepEqual(texts, [[], ["1E", "2QQ", "3", "4", "5", "6"], []]);
+  assert.deepEqual(texts, [[], ["1E", "2QQ", "3", "4", "5"], []]);
+});
+
+test("spread: at least the gap apart, moved as little as possible", () => {
+  assert.deepEqual(FG.spread([0, 50, 100], 20), [0, 50, 100]);
+  assert.deepEqual(FG.spread([0, 10, 100], 20), [-5, 15, 100]);
+  assert.deepEqual(FG.spread([10, 10, 10], 20), [-10, 10, 30]);
 });

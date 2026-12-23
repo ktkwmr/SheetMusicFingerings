@@ -26,8 +26,10 @@ Take a photo of sheet music, or open an image or PDF, and hear it. The app reads
   1ページ目の上部から、メトロノーム記号（♩ = 100）や速度用語（Allegro など）を Tesseract.js で読み取る。見つからなければ ♩ = 120
 - **Score and playback**: OpenSheetMusicDisplay draws the score; a blue cursor glides along the staff with the sound (Web Audio API). ▶ / ❚❚ plays and pauses, ■ stops and goes back to the beginning. Click a note to move the cursor there (playing starts from it). Change the tempo with −5 / +5, the number, or the slider, even while playing
   OpenSheetMusicDisplay で楽譜を表示し、音（Web Audio API）に合わせて青いカーソルが五線の上を進む。▶／❚❚ で再生・一時停止、■ で止めて最初に戻る。音符をクリックでカーソルを移動（そこから再生）。テンポは −5／+5・数字・スライダーで、再生中でも変更可
-- **Fingerings** (`fingerings.mjs`, data in `docs/fingerings.json`): a fingering chart under every note for the soprano recorder (Baroque / German), alto recorder, alto and tenor saxophone, on the screen. Printed and saved pages have only the note names for now. A chord shows its highest note; `!` marks a note outside the range.
-  運指図：ソプラノリコーダー（バロック式・ジャーマン式）、アルトリコーダー、アルトサックス、テナーサックス。画面のすべての音符の下に付ける（印刷・画像はいまは音名だけ）。和音は一番上の音、`!` は音域外。
+- **Fingerings** (`fingerings.mjs`, data in `docs/fingerings.json`): a fingering chart under every note for the soprano recorder (Baroque / German), alto recorder, alto and tenor saxophone, on the screen. Printed and saved pages have only the note names for now. The score always fits the width of the screen. `!` marks a note that is too high or too low, with buttons to move the piece by an octave.
+- **Parts** (`parts.mjs`, `monophonic.mjs`): a score with several parts asks which one you play, and shows and plays only that one (a piano score: right or left hand). Of chords and overlapping notes one note is kept, the top or the bottom one; the app says at how many places.
+  運指図：ソプラノリコーダー（バロック式・ジャーマン式）、アルトリコーダー、アルトサックス、テナーサックス。画面のすべての音符の下に付ける（印刷・画像はいまは音名だけ）。楽譜は画面の幅に収める。`!` は高すぎる・低すぎる音で、曲をオクターブ動かすボタンを出す。
+  パート：2 パート以上の楽譜は、どのパートを吹くかを選び、そのパートだけを表示・再生する（ピアノ譜は右手・左手）。和音や重なる音は一番上か一番下の 1 音にし、何か所あるかを表示する。
 - **Note names** (`note-names.mjs`): written under every note as lyrics (the score display lays them out); chords stacked with the highest note on top; no name for rests or for a note tied from the one before. Choose the naming above the score: fixed (ドレミ / C D E / Do Re Mi / 도레미 / German C D E … H / До Ре Ми) or in the key (movable Do in ドレミ or Do Re Mi with Ti, Chinese numbered 1 2 3, Indian Sa Re Ga; the first note of the key signature's major key is Do, and key changes are followed); the names follow the transposition and the edits. When nothing is open, the sample Ode to Joy is shown with its names (no engine download; not saved)
   音名：すべての音符の下に歌詞として書く。和音は高い音を上に、休符とタイの後ろの音には書かない。書き方（固定：ドレミ・C D E・Do Re Mi・도레미・ドイツ式・До Ре Ми／調に合わせる：移動ド・数字譜・Sa Re Ga。調号の長調の主音がド、転調にも追従）を楽譜の上で選べ、移調や編集にも追従。楽譜を開いていないときは見本の歓喜の歌を表示（エンジンのダウンロードなし。保存しない）
 - **Print / image / share** (`export-pages.mjs`): the score with its names on A4 pages (title, page number, and a “Made with Sheet Music Fingerings” line that can be turned off); print (only the pages), save each page as a PNG, or share the images with Web Share; MusicXML with the names as lyrics
@@ -102,7 +104,8 @@ public/
     index.html                  # the app (HTML / CSS / JS, English and Japanese text)
     omr-worker.mjs              # Web Worker: downloads and caches the engine, runs homr in Pyodide
     score-model.mjs             # MusicXML <-> editable notes (ticks, measures, staves), and back to MusicXML
-    fragments.mjs               # joins the pages (and the groups of systems of a page) into one score
+    parts.mjs                   # joins the pages into one score, splits it into parts (from Part Practice Player)
+    monophonic.mjs              # one note at a time: the top or the bottom one
     editor.mjs                  # the piano-roll editor (canvas)
     engine/v4/                  # the reading engine, built by scripts/build-engine.py (do not edit)
       pyodide/ ort/ models/ tesseract/ homr.zip manifest.json

@@ -229,13 +229,28 @@
     /* Note names: how they are written */
     .names-bar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--paper); }
     .names-bar .grp { display: flex; align-items: center; gap: 6px; }
-    .names-bar .lbl { font-size: 12px; color: var(--subtle); }
+    .names-bar .lbl { flex: none; font-size: 12px; color: var(--subtle); }
     .names-bar .inst { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex-basis: 100%; }
     .names-bar .inst .chip { height: var(--ctl-h); }
     /* Phones: two buttons a row, under their label */
-    @media (max-width: 480px) { .names-bar .inst .lbl { flex-basis: 100%; } .names-bar .inst .chip { flex: 1 1 calc(50% - 6px); padding: 0 6px; } }
+    @media (max-width: 480px) { .names-bar .inst .lbl { flex-basis: 100%; } .names-bar .inst .chip { flex: 1 1 calc(50% - 6px); min-width: 0; padding: 0 4px; font-size: 12px; } }
     .names-bar .hint-line { flex-basis: 100%; margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
-    #score .fingering { cursor: inherit; }
+    #score .fingering[data-out] { cursor: pointer; }
+    /* Notes the instrument cannot play: what the “!” means, and the way out */
+    .out-note { flex-basis: 100%; padding: 10px 12px; border: 1.5px solid #b42318; border-radius: 10px; font-size: 13px; line-height: 1.55; }
+    .out-note p { margin: 0; }
+    .out-note .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .out-note .btns:empty { display: none; }
+    .chord-note { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 12px; line-height: 1.5; color: var(--muted); }
+    /* Which part do you play? (Part Practice Player's panel) */
+    .pick { margin: 12px 16px; padding: 14px 16px 16px; border: 1.5px solid var(--cursor); border-radius: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .pick h2 { margin: 0; font-size: 16px; }
+    .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+    .pick-grid .big { min-width: 0; height: 52px; }
+    .pick-grid .big span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .names-bar .inst .mine-btn { display: flex; justify-content: flex-start; align-items: center; gap: 6px; padding: 0 12px; font-size: 13px; }
+    .mine-btn b { flex: 1 1 auto; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mine-btn .change { flex: none; font-weight: 400; text-decoration: underline; }
     .names-bar select { height: var(--ctl-h); max-width: 100%; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; padding: 0 8px; }
     .names-bar select:focus { outline: none; border-color: var(--ink); }
     /* Print / save as image / share, under the score */
@@ -481,7 +496,13 @@
         </div>
         </div>
         <div class="warn" id="pageWarn" hidden></div>
+        <div class="pick" id="pickPanel" hidden>
+          <h2 data-i18n="part.title">Which part do you play?</h2>
+          <div class="pick-grid" id="pickGrid"></div>
+          <p class="hint" data-i18n="part.hint">The score shows and plays only the part you choose. You can change it at any time with “Part”.</p>
+        </div>
         <div class="names-bar" id="namesBar" hidden>
+          <div class="inst" id="partRow" hidden><button type="button" class="chip mine-btn" id="mineBtn"><span class="lbl" data-i18n="part">Part:</span> <b id="mineName"></b><span class="change" data-i18n="part.change">Change</span></button></div>
           <div class="inst" id="instRow" role="group" aria-labelledby="instLabel"><span class="lbl" id="instLabel"></span></div>
           <div class="inst" id="fingRow" role="group" aria-label="Recorder type" data-i18n-attr="aria-label:fing.label" hidden>
             <span class="lbl" data-i18n="fing.label">Recorder type</span>
@@ -489,6 +510,8 @@
             <button type="button" class="chip toggle" data-fing="german" aria-pressed="false" data-i18n="fing.german">German</button>
           </div>
           <p class="hint-line" id="fingHint" data-i18n="fing.hint" hidden>Not sure? On a German recorder, F uses only the thumb and 1, 2, 3, 4. On a Baroque recorder, it needs 6 and 7 as well.</p>
+          <div class="out-note" id="outNote" role="status" hidden><p id="outText"></p><div class="btns" id="outBtns"></div></div>
+          <div class="chord-note" id="chordNote" hidden><span id="chordText"></span><button type="button" class="chip" id="chordBtn"></button></div>
           <p class="hint-line" id="fingNote" role="status" hidden></p>
           <label class="grp"><span class="lbl" data-i18n="names">Note names</span>
             <select id="nameSystem">
@@ -656,7 +679,22 @@
           "fing.baroque": "Baroque (English)",
           "fing.german": "German",
           "fing.hint": "Not sure? On a German recorder, F uses only the thumb and 1, 2, 3, 4. On a Baroque recorder, it needs 6 and 7 as well.",
-          "fing.out": "“!” marks a note outside the range of this instrument.",
+          "part": "Part:",
+          "part.change": "Change",
+          "part.title": "Which part do you play?",
+          "part.hint": "The score shows and plays only the part you choose. You can change it at any time with “Part”.",
+          "out.text": "{n} notes (marked “!”) are too high or too low for the {inst}.",
+          "out.move": "Move the whole piece by an octave:",
+          "out.none": "Moving the piece by an octave does not help. Choose another part or another instrument.",
+          "out.up": "Up an octave",
+          "out.down": "Down an octave",
+          "out.rest": " ({n} left)",
+          "out.low": "Too|low",
+          "out.high": "Too|high",
+          "chord.top": "Chords or overlapping notes in {n} places: showing the top note.",
+          "chord.bottom": "Chords or overlapping notes in {n} places: showing the bottom note.",
+          "chord.toTop": "Show the top note",
+          "chord.toBottom": "Show the bottom note",
           "fing.highFs": "The high F♯ fingering is for saxophones that have a high F♯ key.",
           "fing.sep": ": ",
           "sys.katakana": "ドレミ (katakana)",
@@ -817,7 +855,7 @@
           "foot.meta": "<span>Sheet Music Fingerings · © 2026 ktkwmr</span>\n<a href=\"/sheetmusicfingerings/privacy/\" target=\"_blank\" rel=\"noopener\">Privacy policy</a>\n<a href=\"/sheetmusicfingerings/about/\" target=\"_blank\" rel=\"noopener\">About this site</a>\n<a href=\"#\" class=\"cookie-settings\">Cookie settings</a>\n<a href=\"https://github.com/ktkwmr/SheetMusicFingerings\" target=\"_blank\" rel=\"noopener\">Source code on GitHub</a>\n<a href=\"https://github.com/ktkwmr/SheetMusicFingerings/issues\" target=\"_blank\" rel=\"noopener\">Feedback</a>\n<a href=\"https://ktkwmr.com/\" target=\"_blank\" rel=\"noopener\">More apps by ktkwmr</a>",
           "foot.guidesTitle": "Guides",
           "foot.guides": "<li><a href=\"/sheetmusicfingerings/guide/\" target=\"_blank\" rel=\"noopener\">How to use Sheet Music Fingerings</a></li>\n<li><a href=\"/sheetmusicfingerings/faq/\" target=\"_blank\" rel=\"noopener\">FAQ</a></li>\n<li><a href=\"/sheetmusicplayer/photo-tips/\" target=\"_blank\" rel=\"noopener\">Photo tips for sheet music</a></li>\n<li><a href=\"/sheetmusicplayer/fix-errors/\" target=\"_blank\" rel=\"noopener\">Fixing reading mistakes</a></li>",
-          "help.body": "<li><b>Open a score</b> – Take a photo, or choose images or PDFs (or drop them on the left panel), then press “Read the score”. Up to 12 files can be added; they are read in the listed order as one score (drag the handle to change the order). A MusicXML file opens right away. When nothing is open, a sample (Twinkle, Twinkle, Little Star) is shown.</li>\n        <li><b>Wait for the reading</b> – The first time, the reading engine is downloaded (about 130 MB). Reading takes from about ten seconds to a minute per page, depending on your device.</li>\n        <li><b>Fingerings</b> – Choose your instrument above the score, and every note gets its fingering chart: black = covered or pressed, white = open, half black = partly covered. A chord shows only its highest note, and “!” marks a note outside the range.</li>\n        <li><b>Note names</b> – Every note gets its name below it, with the sharps and flats of the key signature and of the accidentals. Above the score, choose how the names are written: pitch names (ドレミ, C D E, Do Re Mi, 도레미, German, До Ре Ми) or names in the key (movable Do, 1 2 3, Sa Re Ga). A note tied from the one before gets no name.</li>\n        <li><b>Listen</b> – Press ▶ to check the notes by ear: a blue cursor moves along the staff. ❚❚ pauses, and ■ stops and goes back to the beginning. Click a note to move the cursor there. Change the tempo with −5 / +5, the number, or the slider.</li>\n        <li><b>Fix mistakes</b> – Switch to “Edit”. Each note is a box: drag it up or down to change the pitch, sideways to move it, drag its right edge to change the length, click an empty spot to add a note, and right-click to delete. Back in “Score”, the staff and the names are redrawn with your changes.</li>\n        <li><b>Metronome, count-in, transpose</b> – The buttons under the tempo add a metronome or a count-in, and transpose by semitones. The names follow the transposition.</li>\n        <li><b>Print, save, share</b> – Under the score: Print (A4 pages), Save image (a PNG for each page), and Share (the images, through your phone's share menu). You can also save a MusicXML file with the names. A small “Made with Sheet Music Fingerings” line goes under each page unless you turn it off there. The last 10 scores are kept under “Recent scores”.</li>",
+          "help.body": "<li><b>Open a score</b> – Take a photo, or choose images or PDFs (or drop them on the left panel), then press “Read the score”. Up to 12 files can be added; they are read in the listed order as one score (drag the handle to change the order). A MusicXML file opens right away. When nothing is open, a sample (Twinkle, Twinkle, Little Star) is shown.</li>\n        <li><b>Wait for the reading</b> – The first time, the reading engine is downloaded (about 130 MB). Reading takes from about ten seconds to a minute per page, depending on your device.</li>\n        <li><b>Fingerings</b> – Choose your instrument above the score, and every note gets its fingering chart: black = covered or pressed, white = open, half black = partly covered. When the score has several parts, choose yours (“Part”). Of a chord only one note is shown, the top or the bottom one. “!” marks a note that is too high or too low for the instrument: the buttons above the score move the piece by an octave.</li>\n        <li><b>Note names</b> – Every note gets its name below it, with the sharps and flats of the key signature and of the accidentals. Above the score, choose how the names are written: pitch names (ドレミ, C D E, Do Re Mi, 도레미, German, До Ре Ми) or names in the key (movable Do, 1 2 3, Sa Re Ga). A note tied from the one before gets no name.</li>\n        <li><b>Listen</b> – Press ▶ to check the notes by ear: a blue cursor moves along the staff. ❚❚ pauses, and ■ stops and goes back to the beginning. Click a note to move the cursor there. Change the tempo with −5 / +5, the number, or the slider.</li>\n        <li><b>Fix mistakes</b> – Switch to “Edit”. Each note is a box: drag it up or down to change the pitch, sideways to move it, drag its right edge to change the length, click an empty spot to add a note, and right-click to delete. Back in “Score”, the staff and the names are redrawn with your changes.</li>\n        <li><b>Metronome, count-in, transpose</b> – The buttons under the tempo add a metronome or a count-in, and transpose by semitones. The names follow the transposition.</li>\n        <li><b>Print, save, share</b> – Under the score: Print (A4 pages), Save image (a PNG for each page), and Share (the images, through your phone's share menu). You can also save a MusicXML file with the names. A small “Made with Sheet Music Fingerings” line goes under each page unless you turn it off there. The last 10 scores are kept under “Recent scores”.</li>",
           "help.more": "More: <a href=\"/sheetmusicfingerings/guide/\" target=\"_blank\" rel=\"noopener\">guide with screenshots</a> · <a href=\"/sheetmusicplayer/photo-tips/\" target=\"_blank\" rel=\"noopener\">photo tips</a> · <a href=\"/sheetmusicplayer/fix-errors/\" target=\"_blank\" rel=\"noopener\">fixing mistakes</a> · <a href=\"/sheetmusicfingerings/faq/\" target=\"_blank\" rel=\"noopener\">FAQ</a>",
           "privacy.body": "<li><b>Your music stays on your device</b> – The photo, image, or PDF you open is read only in your browser and is never sent to a server. The photo you take with the camera is not saved. This app has no accounts.</li>\n        <li><b>Data saved in your browser</b> – Up to the last 10 scores you opened (the notes the app read, as MusicXML), with their titles, file names, tempo, and transposition, are saved in your browser's storage so you can open them again. “Clear history” removes them. The app and its reading engine are saved there too, so it starts quickly next time. You can delete them by clearing this site's data in your browser settings.</li>\n        <li><b>Server logs and page views</b> – This site is hosted on Cloudflare. Standard access logs (such as IP address, time, and the requested page or file) are kept for operation and security. Cloudflare Web Analytics counts page views without cookies (the page URL, referrer, browser information, and page load time).</li>\n        <li><b>Google Analytics, only if you agree</b> – Only if you choose “Accept all” in the cookie banner, Google Analytics (through Cloudflare Zaraz, sent from Cloudflare's servers with a shortened IP address) records how the app is used: pages viewed and for how long, buttons tapped and settings changed, playing time, and the kind, number, and result of the files read. Titles, file names, and the music itself are never sent. Change your choice from “Cookie settings” at the bottom of the page.</li>\n        <li><b>Ads</b> – The app shows ads from Google AdSense. Google and its partners use cookies to show ads, which may be based on your visits to this and other sites. You can turn off personalized ads in <a href=\"https://adssettings.google.com/\" target=\"_blank\" rel=\"noopener\">Google's Ads Settings</a> (or at <a href=\"https://www.aboutads.info/\" target=\"_blank\" rel=\"noopener\">aboutads.info</a>). Your music is never sent to them.</li>\n        <li><b>Contact</b> – Questions and feedback: <a href=\"mailto:ktkwmrdev@gmail.com\">ktkwmrdev@gmail.com</a> or <a href=\"https://github.com/ktkwmr/SheetMusicFingerings/issues\" target=\"_blank\" rel=\"noopener\">GitHub Issues</a>.</li>\n        <li><b>Full policy</b> – See the <a href=\"/sheetmusicfingerings/privacy/\" target=\"_blank\" rel=\"noopener\">privacy policy</a> and <a href=\"/sheetmusicfingerings/about/\" target=\"_blank\" rel=\"noopener\">about this site</a>.</li>",
           "about.license": "© 2026 ktkwmr · Licensed under the <a href=\"https://github.com/ktkwmr/SheetMusicFingerings/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">GNU AGPL v3</a> (the same as homr, the music recognition it uses) · <a href=\"/sheetmusicfingerings/about/\" target=\"_blank\" rel=\"noopener\">About this site</a>",
@@ -842,7 +880,22 @@
           "fing.baroque": "バロック式（イギリス式）",
           "fing.german": "ジャーマン式（ドイツ式）",
           "fing.hint": "見分け方：ファを親指と 1・2・3・4 だけで吹くのがジャーマン式、6・7 もふさぐのがバロック式です。",
-          "fing.out": "「!」は、この楽器の音域にない音です。",
+          "part": "パート：",
+          "part.change": "変更",
+          "part.title": "どのパートを吹きますか？",
+          "part.hint": "選んだパートだけを表示・再生します。あとからでも「パート」で選び直せます。",
+          "out.text": "「!」の音（{n}個）は、{inst}では高すぎるか低すぎて出せません。",
+          "out.move": "曲全体をオクターブ単位で動かしてください。",
+          "out.none": "オクターブを動かしても減りません。ほかのパートか、ほかの楽器を選んでください。",
+          "out.up": "1オクターブ上げる",
+          "out.down": "1オクターブ下げる",
+          "out.rest": "（残り{n}個）",
+          "out.low": "低|すぎ",
+          "out.high": "高|すぎ",
+          "chord.top": "和音や重なる音が{n}か所あります。一番上の音を表示しています。",
+          "chord.bottom": "和音や重なる音が{n}か所あります。一番下の音を表示しています。",
+          "chord.toTop": "一番上の音にする",
+          "chord.toBottom": "一番下の音にする",
           "fing.highFs": "高いファ♯の運指は、お使いの楽器に高いF♯キーがある場合のものです。",
           "fing.sep": "：",
           "sys.katakana": "ドレミ（カタカナ）",
@@ -1003,7 +1056,7 @@
           "foot.meta": "<span>Sheet Music Fingerings · © 2026 ktkwmr</span>\n<a href=\"/sheetmusicfingerings/ja/privacy/\" target=\"_blank\" rel=\"noopener\">プライバシーポリシー</a>\n<a href=\"/sheetmusicfingerings/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>\n<a href=\"#\" class=\"cookie-settings\">Cookie の設定</a>\n<a href=\"https://github.com/ktkwmr/SheetMusicFingerings\" target=\"_blank\" rel=\"noopener\">GitHub のソースコード</a>\n<a href=\"https://github.com/ktkwmr/SheetMusicFingerings/issues\" target=\"_blank\" rel=\"noopener\">ご意見・ご質問</a>\n<a href=\"https://ktkwmr.com/ja/\" target=\"_blank\" rel=\"noopener\">ktkwmr のほかのアプリ</a>",
           "foot.guidesTitle": "ガイド",
           "foot.guides": "<li><a href=\"/sheetmusicfingerings/ja/guide/\" target=\"_blank\" rel=\"noopener\">使い方ガイド</a></li>\n<li><a href=\"/sheetmusicfingerings/ja/faq/\" target=\"_blank\" rel=\"noopener\">よくある質問</a></li>\n<li><a href=\"/sheetmusicplayer/ja/photo-tips/\" target=\"_blank\" rel=\"noopener\">楽譜の撮り方のコツ</a></li>\n<li><a href=\"/sheetmusicplayer/ja/fix-errors/\" target=\"_blank\" rel=\"noopener\">読み取りミスの直し方</a></li>",
-          "help.body": "<li><b>楽譜を開く</b> – 写真を撮るか、画像やPDFを選んで（左のパネルにドロップしても可）「楽譜を読み取る」を押します。ファイルは12個まで追加でき、並んだ順に1つの楽譜として読み取ります（ハンドルをドラッグすると順番を変えられます）。MusicXML はすぐに開きます。楽譜を開いていないときは、見本（きらきら星）を表示します。</li>\n        <li><b>読み取りを待つ</b> – 初回は読み取りエンジン（約130MB）をダウンロードします。読み取りには、端末の性能によって1ページ10秒〜1分ほどかかります。</li>\n        <li><b>運指図</b> – 楽譜の上で楽器を選ぶと、すべての音符の下に運指図が付きます。黒＝ふさぐ・押す、白＝あける・離す、半分だけ黒＝少しだけあける。和音は一番上の音だけを表示し、「!」は楽器の音域にない音です。</li>\n        <li><b>音名</b> – すべての音符の下に音名を書きます。調号や臨時記号の ♯・♭ も反映します。楽譜の上で、書き方（ドレミ・C D E・Do Re Mi・도레미・ドイツ式・До Ре Ми、または移動ド・数字譜・Sa Re Ga）を選べます。和音は上の音から順に縦に並べ、タイでつながった後ろの音には書きません。</li>\n        <li><b>聞いて確かめる</b> – ▶ を押すと、青いカーソルが五線の上を進みながら音が鳴ります。❚❚ で一時停止、■ で止めて最初に戻ります。音符をクリックするとカーソルがそこに移ります。テンポは −5／+5、数字、スライダーで変えられます。</li>\n        <li><b>間違いを直す</b> – 「編集」に切り替えると、音符が四角で表示されます。上下にドラッグで音の高さ、左右で位置、右端をドラッグで長さを変え、空いている所をクリックで追加、右クリックで削除できます。小節番号をクリックすると、小節の追加・削除と、繰り返し記号・1番／2番かっこの設定もできます。「楽譜」に戻ると、直した内容で五線譜と音名が描き直されます。</li>\n        <li><b>メトロノーム・カウントイン・移調</b> – テンポの下のボタンで、メトロノームとカウントイン、半音ずつの移調ができます。音名も移調した高さで書きます。</li>\n        <li><b>印刷・保存・共有</b> – 楽譜の下の「印刷」（A4 のページ）、「画像を保存」（ページごとの PNG）、「共有」（スマホの共有メニューで画像を送る）。音名入りの MusicXML も保存できます。各ページの下には小さく「Sheet Music Fingerings で作成」と入ります（同じ場所のチェックで外せます）。最近開いた 10 曲は「最近の楽譜」に残ります。</li>",
+          "help.body": "<li><b>楽譜を開く</b> – 写真を撮るか、画像やPDFを選んで（左のパネルにドロップしても可）「楽譜を読み取る」を押します。ファイルは12個まで追加でき、並んだ順に1つの楽譜として読み取ります（ハンドルをドラッグすると順番を変えられます）。MusicXML はすぐに開きます。楽譜を開いていないときは、見本（きらきら星）を表示します。</li>\n        <li><b>読み取りを待つ</b> – 初回は読み取りエンジン（約130MB）をダウンロードします。読み取りには、端末の性能によって1ページ10秒〜1分ほどかかります。</li>\n        <li><b>運指図</b> – 楽譜の上で楽器を選ぶと、すべての音符の下に運指図が付きます。黒＝ふさぐ・押す、白＝あける・離す、半分だけ黒＝少しだけあける。パートが複数あるときは「パート」で選びます。和音は一番上か一番下の音だけを表示します。「!」は楽器で出せない高さの音で、楽譜の上のボタンで曲をオクターブ動かせます。</li>\n        <li><b>音名</b> – すべての音符の下に音名を書きます。調号や臨時記号の ♯・♭ も反映します。楽譜の上で、書き方（ドレミ・C D E・Do Re Mi・도레미・ドイツ式・До Ре Ми、または移動ド・数字譜・Sa Re Ga）を選べます。和音は上の音から順に縦に並べ、タイでつながった後ろの音には書きません。</li>\n        <li><b>聞いて確かめる</b> – ▶ を押すと、青いカーソルが五線の上を進みながら音が鳴ります。❚❚ で一時停止、■ で止めて最初に戻ります。音符をクリックするとカーソルがそこに移ります。テンポは −5／+5、数字、スライダーで変えられます。</li>\n        <li><b>間違いを直す</b> – 「編集」に切り替えると、音符が四角で表示されます。上下にドラッグで音の高さ、左右で位置、右端をドラッグで長さを変え、空いている所をクリックで追加、右クリックで削除できます。小節番号をクリックすると、小節の追加・削除と、繰り返し記号・1番／2番かっこの設定もできます。「楽譜」に戻ると、直した内容で五線譜と音名が描き直されます。</li>\n        <li><b>メトロノーム・カウントイン・移調</b> – テンポの下のボタンで、メトロノームとカウントイン、半音ずつの移調ができます。音名も移調した高さで書きます。</li>\n        <li><b>印刷・保存・共有</b> – 楽譜の下の「印刷」（A4 のページ）、「画像を保存」（ページごとの PNG）、「共有」（スマホの共有メニューで画像を送る）。音名入りの MusicXML も保存できます。各ページの下には小さく「Sheet Music Fingerings で作成」と入ります（同じ場所のチェックで外せます）。最近開いた 10 曲は「最近の楽譜」に残ります。</li>",
           "help.more": "詳しくは：<a href=\"/sheetmusicfingerings/ja/guide/\" target=\"_blank\" rel=\"noopener\">画面つきの使い方ガイド</a>・<a href=\"/sheetmusicplayer/ja/photo-tips/\" target=\"_blank\" rel=\"noopener\">撮り方のコツ</a>・<a href=\"/sheetmusicplayer/ja/fix-errors/\" target=\"_blank\" rel=\"noopener\">読み取りミスの直し方</a>・<a href=\"/sheetmusicfingerings/ja/faq/\" target=\"_blank\" rel=\"noopener\">よくある質問</a>",
           "privacy.body": "<li><b>楽譜は端末の外に出ません</b> – 開いた写真・画像・PDFは、ブラウザの中だけで読み取り、サーバーに送ることはありません。カメラで撮った写真も保存しません。アカウント登録はありません。</li>\n        <li><b>ブラウザに保存するデータ</b> – もう一度開けるよう、最近開いた楽譜（読み取った音符のMusicXML）を最大10曲まで、タイトル・ファイル名・テンポ・移調の設定と一緒にブラウザ内に保存します。「履歴を消去」で消せます。次にすぐ始められるよう、アプリ本体と読み取りエンジンも保存します。ブラウザの設定でこのサイトのデータを削除すると消えます。</li>\n        <li><b>サーバーのログと閲覧数</b> – 本サイトは Cloudflare で配信しています。運用とセキュリティのため、一般的なアクセスログ（IP アドレス・日時・アクセスしたページやファイルなど）が記録されます。Cloudflare Web Analytics で、Cookie を使わずにページの閲覧数（ページの URL・参照元・ブラウザの情報・表示速度）を集計しています。</li>\n        <li><b>同意した場合のみ Google アナリティクス</b> – Cookie のバナーで「すべて同意」を選んだ場合に限り、Google アナリティクス（Cloudflare Zaraz 経由。Cloudflare のサーバーから IP アドレスの末尾を削って送信）でアプリの使われ方（見たページと時間、押したボタンと変えた設定、再生した時間、読み取ったファイルの種類・数・結果）を記録します。楽譜のタイトル・ファイル名・内容は送りません。選択はページ下の「Cookie の設定」から変えられます。</li>\n        <li><b>広告</b> – アプリの画面に Google AdSense の広告を表示します。Google などの広告配信事業者は Cookie を使い、本サイトやほかのサイトへのアクセス情報に基づいて広告を表示することがあります。パーソナライズ広告は <a href=\"https://adssettings.google.com/\" target=\"_blank\" rel=\"noopener\">Google の広告設定</a>（または <a href=\"https://www.aboutads.info/\" target=\"_blank\" rel=\"noopener\">aboutads.info</a>）で無効にできます。楽譜の内容が広告配信事業者に送られることはありません。</li>\n        <li><b>お問い合わせ</b> – ご質問・ご意見は <a href=\"mailto:ktkwmrdev@gmail.com\">ktkwmrdev@gmail.com</a> か <a href=\"https://github.com/ktkwmr/SheetMusicFingerings/issues\" target=\"_blank\" rel=\"noopener\">GitHub の Issues</a> へ。</li>\n        <li><b>詳しくは</b> – <a href=\"/sheetmusicfingerings/ja/privacy/\" target=\"_blank\" rel=\"noopener\">プライバシーポリシー</a>と<a href=\"/sheetmusicfingerings/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>をご覧ください。</li>",
           "about.license": "© 2026 ktkwmr · <a href=\"https://github.com/ktkwmr/SheetMusicFingerings/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">GNU AGPL v3</a>（使用している楽譜認識 homr と同じライセンス）· <a href=\"/sheetmusicfingerings/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>",
@@ -1066,7 +1119,7 @@
       // The open score is saved, so it is still there next time. A new file resets the tempo to the one on its page.
       // The last MAX_HISTORY scores are also kept in IndexedDB (recent scores); localStorage has the open one.
       const STATE_KEY = "sheetmusicfingerings-state";
-      const EMPTY = { id: "", title: "", xml: "", name: "", bpm: DEFAULT_BPM, scoreBpm: DEFAULT_BPM, tempoSource: "none", tempoTerm: "", notes: 0, transpose: 0, created: 0, instrument: "", system: "" };
+      const EMPTY = { id: "", title: "", xml: "", name: "", bpm: DEFAULT_BPM, scoreBpm: DEFAULT_BPM, tempoSource: "none", tempoTerm: "", notes: 0, transpose: 0, created: 0, instrument: "", system: "", split: false, mine: 0, picked: true, chordPick: "top" };
       const newScoreId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
       const fmtDate = (ms) => { try { return new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" }).format(new Date(ms)); } catch (e) { return new Date(ms).toLocaleString(); } };
       const defaultTitle = (ms) => t("title.default", { date: fmtDate(ms || Date.now()) });
@@ -1086,6 +1139,7 @@
           tempoTerm: typeof s.tempoTerm === "string" ? s.tempoTerm.slice(0, 40) : "", notes: Math.max(0, Math.round(+s.notes || 0)),
           transpose: clamp(Math.round(+s.transpose || 0), -12, 12), created: created,
           instrument: INSTRUMENTS.includes(s.instrument) ? s.instrument : "", system: FINGERING_SYSTEMS.includes(s.system) ? s.system : "",
+          split: s.split === true, mine: clamp(Math.round(+s.mine || 0), 0, 99), picked: s.picked !== false, chordPick: s.chordPick === "bottom" ? "bottom" : "top",
         };
       }
       let state = Object.assign({}, EMPTY);
@@ -1153,31 +1207,49 @@
       }
       const fingeringChart = () => FG.chartOf(fingeringData, FG.instrumentOf(fingeringData, instrumentId()), fingeringSystem());
       // osmd.render(), then the diagrams in the places kept for them (addSlots)
-      const MIN_DIAGRAM = 56; // px
+      const MIN_DIAGRAM = 46; // px
       function renderScore() {
         const box = $("score"), chart = fingeringChart();
         const label = (midi, f, name) => (name ? name + t("fing.sep") : "") + FG.describe(chart.kind, f, lang);
-        box.style.width = "";
+        const outText = { low: t("out.low").split("|"), high: t("out.high").split("|") };
         lastWidth = box.clientWidth;
-        osmd.zoom = scoreZoom(lastWidth);
-        // Many short notes in a measure (sixteenths on a phone): there is no room for readable diagrams, so the
-        // staff is made wider than the screen and scrolls sideways inside its box
-        for (let width = lastWidth, i = 0; ; i++) {
+        const draw = function (zoom) {
+          osmd.zoom = zoom;
           osmd.render();
-          const d = FG.drawFingerings(osmd, chart, { label: label }), height = d.height * osmd.zoom;
-          if (height >= MIN_DIAGRAM || i === 3) {
-            // The high F♯ needs a key that not every saxophone has
-            const high = [...d.midis].some((m) => chart.notes[m] && chart.notes[m].requires === "highFs");
-            const notes = [d.out ? t("fing.out") : "", high ? t("fing.highFs") : ""].filter(Boolean);
-            $("fingNote").textContent = notes.join(" "); $("fingNote").hidden = !notes.length;
-            return;
-          }
-          width = Math.min(lastWidth * 3, width * clamp(MIN_DIAGRAM / height, 1.15, 1.6));
-          box.style.width = Math.round(width) + "px";
+          const d = FG.drawFingerings(osmd, chart, { label: label, outText: outText, minHeight: MIN_DIAGRAM / zoom });
+          return { d: d, zoom: zoom, height: d.height * zoom };
+        };
+        // The whole width has to fit the screen. With many short notes in a measure (sixteenths on a phone) the
+        // notes are squeezed unevenly, which leaves no room for the diagrams: a smaller staff spreads them out
+        let best = draw(scoreZoom(lastWidth)), last = best;
+        for (const f of [0.85, 0.72, 0.6]) {
+          if (best.height >= MIN_DIAGRAM - 1) break;
+          last = draw(scoreZoom(lastWidth) * f);
+          if (last.height > best.height) best = last;
         }
+        if (last !== best) best = draw(best.zoom);
+        renderOut(best.d.midis, chart);
+        // The high F♯ needs a key that not every saxophone has
+        const high = best.d.midis.some((m) => chart.notes[m] && chart.notes[m].requires === "highFs");
+        $("fingNote").textContent = high ? t("fing.highFs") : ""; $("fingNote").hidden = !high;
       }
-      // Phones: the staff is drawn larger than the width asks for (one or two measures a line), so the diagrams can be read
-      const scoreZoom = (width) => clamp(width / 820, 0.8, 1.25);
+      const scoreZoom = (width) => clamp(width / 820, 0.7, 1.25);
+      // Notes the instrument cannot play ("!"): how many, and the octave that helps
+      function renderOut(midis, chart) {
+        const count = (by) => midis.filter((m) => !chart.notes[m + by]).length, now = count(0), tr = state.transpose || 0;
+        $("outNote").hidden = !now;
+        $("outBtns").textContent = "";
+        if (!now) return;
+        const moves = [12, -12].filter((by) => Math.abs(tr + by) <= 12 && count(by) < now).sort((a, b) => count(a) - count(b));
+        $("outText").textContent = t("out.text", { n: now, inst: t("inst." + instrumentId()) }) + " " + t(moves.length ? "out.move" : "out.none");
+        moves.forEach(function (by, i) {
+          const b = document.createElement("button"), rest = count(by);
+          b.type = "button"; b.className = "chip"; 
+          b.textContent = t(by > 0 ? "out.up" : "out.down") + (rest ? t("out.rest", { n: rest }) : "");
+          b.onclick = () => setTranspose(state.transpose + by);
+          $("outBtns").appendChild(b);
+        });
+      }
       // The buttons above the score
       INSTRUMENTS.forEach(function (id) {
         const b = document.createElement("button");
@@ -1205,6 +1277,63 @@
         redrawNames();
       }
 
+      // ---------- The part to play (parts.mjs, monophonic.mjs) ----------
+      // state.xml holds every part, one <part> each (split: done); the score shows and plays state.mine only,
+      // one note at a time. The first part is shown until one is chosen (picked)
+      let P = null, MONO = null, chordCount = 0, parts = [];
+      async function prepareParts() {
+        SM = SM || await importApp("score-model.mjs");
+        P = P || await importApp("parts.mjs");
+        MONO = MONO || await importApp("monophonic.mjs");
+        if (!state.split) {
+          const fromFile = state.sample || /\.(musicxml|xml|mxl)$/i.test(state.name);
+          const r = P.splitParts(state.xml, { mode: "instrument", lang: lang, fromOmr: !fromFile, tempo: scoreTempo() });
+          state.xml = r.xml; state.split = true; state.mine = 0; state.picked = r.parts.length < 2;
+        }
+        parts = P.partList(state.xml);
+        if (state.mine >= parts.length) state.mine = 0;
+      }
+      const scoreTempo = () => (state.tempoSource !== "none" ? state.scoreBpm : null);
+      // The chosen part, one note at a time (the notes are written again only when something had to go)
+      function playedXml() {
+        const one = P.extractPart(state.xml, state.mine), m = SM.parseScore(one);
+        const r = MONO.monophonic(m.notes, state.chordPick);
+        chordCount = r.chordCount;
+        if (!r.changed) return one;
+        m.notes = r.notes;
+        return SM.buildXml(m, one, scoreTempo());
+      }
+      function renderParts() {
+        const many = !!state.xml && parts.length > 1;
+        $("partRow").hidden = !many || !state.picked;
+        $("pickPanel").hidden = !many || state.picked;
+        $("mineName").textContent = parts[state.mine] ? parts[state.mine].name : "";
+        $("pickGrid").textContent = "";
+        if (many) parts.forEach(function (part, i) {
+          const b = document.createElement("button"), nm = document.createElement("span");
+          b.type = "button"; b.className = "big" + (i === state.mine ? "" : " secondary");
+          nm.textContent = part.name; b.appendChild(nm);
+          b.onclick = () => pickPart(i);
+          $("pickGrid").appendChild(b);
+        });
+        $("chordNote").hidden = !state.xml || !chordCount;
+        $("chordText").textContent = t(state.chordPick === "bottom" ? "chord.bottom" : "chord.top", { n: chordCount });
+        $("chordBtn").textContent = t(state.chordPick === "bottom" ? "chord.toTop" : "chord.toBottom");
+      }
+      function pickPart(i) {
+        if (busy) return;
+        const changed = i !== state.mine;
+        state.mine = i; state.picked = true;
+        saveState(); renderParts();
+        if (changed) { posQ = 0; redrawNames(); }
+      }
+      $("mineBtn").onclick = function () { state.picked = false; renderParts(); };
+      $("chordBtn").onclick = function () {
+        if (busy) return;
+        state.chordPick = state.chordPick === "bottom" ? "top" : "bottom";
+        saveState(); redrawNames();
+      };
+
       // The score as shown: a note name under every note
       async function withNames(xml) {
         NN = NN || await importApp("note-names.mjs");
@@ -1217,7 +1346,7 @@
         $("actions").hidden = !state.xml;
         $("creditBox").checked = prefs.credit;
         $("nameSystem").value = nameSystem();
-        renderInstrument();
+        renderInstrument(); renderParts();
       }
       // Draw the score again with the new names, keeping the cursor where it was
       async function redrawNames() {
@@ -1789,15 +1918,16 @@
           const r = await readMusicXml(file, kind);
           SM = SM || await importApp("score-model.mjs");
           const xml = SM.expandMultiRests(r.xml);
-          await showScore(xml);
-          $("fileCard").hidden = false; $("thumb").removeAttribute("src"); $("thumb").hidden = true;
-          $("fileName").textContent = file.name || ""; $("fileSub").textContent = t("file.xml");
-          const now = Date.now();
+          const prev = state, now = Date.now();
           state = Object.assign({}, EMPTY, {
             id: newScoreId(), created: now, title: SM.scoreTitle(xml) || defaultTitle(now),
             xml: xml, name: file.name || "", scoreBpm: r.bpm || DEFAULT_BPM, bpm: r.bpm || DEFAULT_BPM,
-            tempoSource: r.bpm ? "ocr" : "none", notes: timeline.notes,
+            tempoSource: r.bpm ? "ocr" : "none",
           });
+          try { await showCurrent(); } catch (e) { state = prev; throw e; }
+          state.notes = timeline.notes;
+          $("fileCard").hidden = false; $("thumb").removeAttribute("src"); $("thumb").hidden = true;
+          $("fileName").textContent = file.name || ""; $("fileSub").textContent = t("file.xml");
           renderTitle();
           saveState();
           showStatus(t("st.xml.done"), { bar: false });
@@ -1855,7 +1985,7 @@
             sample: true, created: Date.now(), title: SM.scoreTitle(r.xml), xml: r.xml,
             scoreBpm: r.bpm || DEFAULT_BPM, bpm: r.bpm || DEFAULT_BPM, tempoSource: r.bpm ? "ocr" : "none",
           });
-          await showScore(r.xml);
+          await showCurrent();
           state.notes = timeline.notes;
           renderTitle(); renderTranspose(); renderPlayer();
         } catch (e) { console.error(e); }
@@ -1874,8 +2004,6 @@
 
       // ---------- The whole flow: file -> pages -> engine -> score ----------
       let busy = false, cancelled = false;
-      // F: fragments.mjs (joins the pages, and the groups of systems of a page, into one score)
-      let F = null;
       async function readQueue() {
         if (busy || !queue.length) return;
         if (!supported) { showError(t("err.unsupported")); return; }
@@ -1893,7 +2021,7 @@
         const t0 = performance.now();
         let done = false;
         try {
-          F = F || await importApp("fragments.mjs");
+          P = P || await importApp("parts.mjs"); // joins the pages, and the groups of systems of a page, into one score
           getWorker();
           showStatus(t("st.decode"), {});
           let pageIndex = 0;
@@ -1938,7 +2066,7 @@
                   if (cancelled) throw { code: "cancel" };
                   r = await recognizePage(page, tempo ? tempo.bpm : null);
                 }
-                xmls.push(...F.splitFragments(r.xml));
+                xmls.push(...P.splitFragments(r.xml));
               } catch (e) {
                 if (!(e && e.code === "no-staff" && n > 1)) throw e;
                 skipped.push(pageIndex + 1);
@@ -1961,7 +2089,7 @@
           // of the measure), a time signature it saw where there is none (4/4 -> 16/16), and 1st / 2nd endings it
           // missed when the measure after :| starts like the :| measure (score-model.mjs)
           // A rest it wrote into a chord with notes is dropped: OSMD cannot draw it (score-model.mjs)
-          const xml = SM.addTupletBrackets(SM.slursToTies(SM.guessEndings(SM.fixRepeats(SM.fixShortRests(SM.fixSameLengthTimes(SM.fixLineStartOctaves(SM.fixStaffShift(SM.fixVoiceOverflow(SM.fixPlainTriplets(SM.fixStrayTuplets(SM.fixRestChords(SM.expandMultiRests(xmls.length > 1 ? F.mergeFragments(xmls) : xmls[0])))))))))))));
+          const xml = SM.addTupletBrackets(SM.slursToTies(SM.guessEndings(SM.fixRepeats(SM.fixShortRests(SM.fixSameLengthTimes(SM.fixLineStartOctaves(SM.fixStaffShift(SM.fixVoiceOverflow(SM.fixPlainTriplets(SM.fixStrayTuplets(SM.fixRestChords(SM.expandMultiRests(xmls.length > 1 ? P.mergeFragments(xmls) : xmls[0])))))))))))));
           showStatus(t("st.render"), {});
           const prev = state, now = Date.now();
           state = Object.assign({}, EMPTY, {
@@ -1969,7 +2097,7 @@
             scoreBpm: tempo ? tempo.bpm : DEFAULT_BPM, bpm: tempo ? tempo.bpm : DEFAULT_BPM,
             tempoSource: tempo ? tempo.source : "none", tempoTerm: tempo && tempo.term ? tempo.term : "",
           });
-          try { await showScore(xml); } catch (e) { state = prev; throw e; }
+          try { await showCurrent(); } catch (e) { state = prev; throw e; }
           state.notes = timeline.notes; renderTitle();
           saveState();
           const secs = Math.round((performance.now() - t0) / 1000);
@@ -2070,10 +2198,10 @@
       // again; m is its index in the score) · tracks: [{ key, name }], one per staff
       const EMPTY_TIMELINE = () => ({ steps: [], events: [], endQ: 0, notes: 0, measures: [], tracks: [] });
       let timeline = EMPTY_TIMELINE();
-      // The score as it is shown: the saved one, moved by the transposition
-      function shownXml() { return state.transpose && SM ? SM.transposeXml(state.xml, state.transpose) : state.xml; }
+      // The score as it is shown: the chosen part, moved by the transposition (after prepareParts)
+      function shownXml() { return SM.transposeXml(playedXml(), state.transpose || 0); }
       async function showCurrent() {
-        if (state.transpose) SM = SM || await importApp("score-model.mjs");
+        await prepareParts();
         await showScore(shownXml());
         staleScore = false;
         renderTitle(); renderTranspose();
@@ -2244,6 +2372,11 @@
       // Click a note (or anywhere on a line) to move the cursor there (playing carries on from there).
       $("score").addEventListener("click", function (e) {
         if (busy || !timeline.steps.length) return;
+        // “!”: go to what it means and what to do
+        if (e.target.closest && e.target.closest(".fingering[data-out]") && !$("outNote").hidden) {
+          window.scrollTo({ top: Math.max(0, window.scrollY + $("outNote").getBoundingClientRect().top - stickyBottom() - 12), behavior: "smooth" });
+          return;
+        }
         const r = this.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
         let best = -1, bestD = Infinity;
         timeline.steps.forEach(function (s, i) {
@@ -2390,7 +2523,7 @@
       let mode = "score", SM = null, model = null, modelXml = null, editor = null, dirty = false, staleScore = false;
       function trackName(i) {
         const tr = model.tracks[i], part = model.parts[tr.part];
-        return staffName(tr.part, tr.staff, model.parts.length, part.staves, "");
+        return staffName(tr.part, tr.staff, model.parts.length, part.staves, parts[tr.part] ? parts[tr.part].name : "");
       }
       function preview(midi) { try { ensureCtx(); playNote(midi, ctx.currentTime + 0.01, 0.3); } catch (e) {} }
       function onModelChange() {
@@ -2406,7 +2539,7 @@
       // render: false while the editor is shown (the score is drawn when going back to it)
       async function commitEdits(render) {
         if (!dirty || !model) return;
-        const xml = SM.buildXml(model, modelXml, state.tempoSource !== "none" ? state.scoreBpm : null);
+        const xml = SM.buildXml(model, modelXml, scoreTempo());
         dirty = false;
         state.xml = xml; modelXml = xml;
         model.measures.forEach((m, i) => { m.src = i; });
@@ -2440,7 +2573,7 @@
             const E = await importApp("editor.mjs");
             // The editor shows and plays the notes transposed (the model keeps them as written).
             // Taps on the player keep a selected measure (Play starts from it)
-            editor = E.createEditor($("editWrap"), { model: model, t: t, trackName: trackName, preview: preview, onChange: onModelChange, transpose: state.transpose || 0, keepSelectionIn: "#playerBar" });
+            editor = E.createEditor($("editWrap"), { model: model, t: t, track: model.tracks.findIndex((tr) => tr.part === state.mine), trackName: trackName, preview: preview, onChange: onModelChange, transpose: state.transpose || 0, keepSelectionIn: "#playerBar" });
           } else editor.setTranspose(state.transpose || 0);
           editor.focus();
         } else {
@@ -2467,7 +2600,8 @@
         if (!(mode === "edit" && model)) return timeline;
         const keys = model.tracks.map((tr) => tr.part + ":" + tr.staff), tr = state.transpose || 0;
         return {
-          events: SM.modelEvents(model).map((e) => [e[0], e[1], e[2] + tr, keys[e[3]]]),
+          // Only the part the player chose, as in the score
+          events: SM.modelEvents(model).filter((e) => model.tracks[e[3]].part === state.mine).map((e) => [e[0], e[1], e[2] + tr, keys[e[3]]]),
           endQ: SM.modelEnd(model) / SM.PPQ,
           measures: model.measures.map((m, i) => ({ q: m.start / SM.PPQ, len: m.len / SM.PPQ, beats: m.beats, beatType: m.beatType, m: i })),
           tracks: model.tracks.map((tr, i) => ({ key: keys[i], name: trackName(i) })),
@@ -2707,7 +2841,7 @@
       // The score as shown (transposed), with its title, as a MusicXML file
       async function exportXml() {
         await commitEdits(mode !== "edit");
-        SM = SM || await importApp("score-model.mjs");
+        await prepareParts();
         return SM.withTitle(shownXml(), state.title);
       }
       // MusicXML with the names as lyrics (MuseScore and other notation apps show them under the notes)
@@ -2723,7 +2857,7 @@
       // Share, when the browser needs a fresh tap) does not draw them again
       let pagesCache = null, pagesBusy = false;
       function hashText(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
-      const pagesKey = () => [hashText(state.xml), state.transpose || 0, nameSystem(), prefs.credit, state.title, lang].join("|");
+      const pagesKey = () => [hashText(state.xml), state.mine, state.chordPick, state.transpose || 0, nameSystem(), prefs.credit, state.title, lang].join("|");
       function footerText(page, count) {
         const parts = [state.title];
         if (count > 1) parts.push(page + " / " + count);
@@ -2733,7 +2867,7 @@
       function actMsg(text) { $("actMsg").textContent = text || ""; }
       async function scorePages(withPng) {
         await commitEdits(mode !== "edit");
-        SM = SM || await importApp("score-model.mjs");
+        await prepareParts();
         const key = pagesKey();
         if (!pagesCache || pagesCache.key !== key) {
           await loadOsmd();

@@ -111,20 +111,24 @@ function sax(g, f, c) {
   for (const group of GROUPS) if (group.some((k) => on.has(k[0]))) group.forEach(([k, x, y, w, h]) => key(g, x, y, w, h, on.has(k), c));
 }
 // kind: "recorder" / "sax" · f: a fingering of the chart (undefined: the note is out of range, "!")
-export function diagram(kind, f, color = "#111", label = "") {
+// outText: words under the "!", one per line
+export function diagram(kind, f, color = "#111", label = "", outText = []) {
   const g = el("g", { class: "fingering", role: "img" });
   if (label) { g.setAttribute("aria-label", label); el("title", {}, g).textContent = label; }
   if (!f) {
     el("circle", { cx: 0, cy: 14, r: 8.5, fill: "#fff", stroke: "#b42318", "stroke-width": 1.5 }, g);
     const t = el("text", { x: 0, y: 19.4, "font-size": 15, "font-weight": 700, "text-anchor": "middle", fill: "#b42318", "font-family": "sans-serif" }, g);
     t.textContent = "!";
+    outText.forEach(function (line, i) {
+      el("text", { x: 0, y: 37 + i * 13, "font-size": 11, "font-weight": 700, "text-anchor": "middle", fill: "#b42318", "font-family": "sans-serif" }, g).textContent = line;
+    });
   } else (kind === "recorder" ? recorder : sax)(g, f, color);
   return g;
 }
 
 // ---------- Room for the diagrams (before osmd.load) ----------
 const kids = (e, name) => Array.from(e.children).filter((c) => c.localName === name);
-export const SLOT_LINES = 5; // lyric lines under the name: the marker and the blanks
+export const SLOT_LINES = 4; // lyric lines under the name: the marker and the blanks
 // As wide as a diagram is at that height, so OSMD keeps the notes that far apart. It carries no number: the note
 // is found through the lyric, so there is no limit to the length of the score
 const MARK = "QQ";
@@ -147,10 +151,11 @@ export function addSlots(xml) {
 }
 
 // ---------- The diagrams (after osmd.render) ----------
+// minHeight: diagrams smaller than this (SVG units) may stand up to MAX_SHIFT beside their note to be larger
 // osmd: drawn from addSlots' xml · label(midi, fingering, name): the words for a diagram
 // Returns { drawn, out, midis, height }: how many diagrams, how many of them are "!" (out of range), the notes,
 // and the height of the smallest one (in the SVG's units, before the zoom)
-export function drawFingerings(osmd, chart, { color = "#111", label = null } = {}) {
+export function drawFingerings(osmd, chart, { color = "#111", label = null, outText = null, minHeight = 0 } = {}) {
   const rows = new Map(); // staff line → the notes on it, left to right
   for (const list of osmd.GraphicSheet.MeasureList) for (const measure of list) {
     if (!measure) continue;
@@ -180,7 +185,7 @@ export function drawFingerings(osmd, chart, { color = "#111", label = null } = {
     }
   }
   let drawn = 0, out = 0, height = Infinity;
-  const midis = new Set();
+  const midis = [], lowest = Math.min(...Object.keys(chart.notes).map(Number));
   const [l, r] = EXTENT[chart.kind];
   for (const row of rows.values()) {
     row.sort((a, b) => a.x - b.x);
@@ -192,7 +197,17 @@ export function drawFingerings(osmd, chart, { color = "#111", label = null } = {
     const tight = row.some((n, i) => i && (widths[i] + widths[i - 1]) / 2 + 1 > n.x - row[i - 1].x);
     const shift = tight ? line * 0.95 : 0;
     // As tall as the room allows, narrower where the notes stand close together
-    const scale = Math.min((line * (SLOT_LINES - 0.1) - shift) / 100, gap * 0.96 / (r - l));
+    const room = (line * (SLOT_LINES - 0.1) - shift) / 100, width = (r - l) / 0.96;
+    let scale = Math.min(room, gap / width);
+    // Too small to read because a few notes stand close together: spread the diagrams a little
+    const want = Math.min(room, minHeight / 100), xs = row.map((n) => n.x);
+    for (let s = want; s > scale; s -= 0.01) {
+      const to = spread(xs, s * width);
+      if (to.some((x, i) => Math.abs(x - xs[i]) > MAX_SHIFT)) continue;
+      row.forEach((n, i) => { n.x = to[i]; });
+      scale = s;
+      break;
+    }
     height = Math.min(height, scale * 100);
     row.forEach(function (n, i) {
       if (n.name) {
@@ -202,14 +217,33 @@ export function drawFingerings(osmd, chart, { color = "#111", label = null } = {
         for (const s of n.name.querySelectorAll("tspan[x]")) s.setAttribute("x", String(parseFloat(s.getAttribute("x")) + move));
         if (tight && i % 2) n.name.setAttribute("transform", `translate(0 ${shift})`);
       }
-      const f = chart.notes[n.midi], g = diagram(chart.kind, f, color, label ? label(n.midi, f, n.name ? n.name.textContent.trim() : "") : "");
+      const f = chart.notes[n.midi], g = diagram(chart.kind, f, color, label ? label(n.midi, f, n.name ? n.name.textContent.trim() : "") : "",
+        outText && !f ? outText[n.midi < lowest ? "low" : "high"] : []);
+      if (!f) g.setAttribute("data-out", "");
       g.setAttribute("transform", `translate(${n.x} ${top + shift}) scale(${scale})`);
       g.setAttribute("data-midi", String(n.midi));
       n.mark.replaceWith(g);
-      drawn++; midis.add(n.midi); if (!f) out++;
+      drawn++; midis.push(n.midi); if (!f) out++;
     });
   }
   return { drawn: drawn, out: out, midis: midis, height: height };
+}
+// The places nearest to xs (sorted) that are at least `gap` apart (least squares: notes that are too close form a
+// group, spread evenly around its middle)
+const MAX_SHIFT = 8; // SVG units; a notehead is about 12 wide
+export function spread(xs, gap) {
+  const groups = [];
+  xs.forEach(function (x, i) {
+    groups.push({ sum: x - i * gap, n: 1 });
+    while (groups.length > 1) {
+      const b = groups[groups.length - 1], a = groups[groups.length - 2];
+      if (a.sum / a.n <= b.sum / b.n) break;
+      a.sum += b.sum; a.n += b.n; groups.pop();
+    }
+  });
+  const out = [];
+  for (const g of groups) for (let k = 0; k < g.n; k++) out.push(g.sum / g.n + out.length * gap);
+  return out;
 }
 // The middle of a notehead, in the coordinates of the SVG
 function headX(note) {
