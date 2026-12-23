@@ -1,0 +1,699 @@
+{
+ "version": 1,
+ "pitch": "Keys of \"notes\" are the MIDI number of the WRITTEN pitch (C4 = 60). soundingOffset = sounding - written, in semitones.",
+ "charts": {
+  "recorder-c-baroque": {
+   "kind": "recorder",
+   "source": "https://www.yamaha.com/ja/musical_instrument_guide/common/images/recorder/fingering_baroque.pdf",
+   "notes": {
+    "60": {
+     "note": "C4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "5": "closed", "6": "closed", "7": "closed"},
+     "alternates": []
+    },
+    "61": {
+     "note": "C#4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "5": "closed", "6": "closed", "7": "half"},
+     "alternates": []
+    },
+    "62": {
+     "note": "D4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "5": "closed", "6": "closed"},
+     "alternates": []
+    },
+    "63": {
+     "note": "Eb4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "5": "closed", "6": "half"},
+     "alternates": []
+    },
+    "64": {
+     "note": "E4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "5": "closed"},
+     "alternates": []
+    },
+    "65": {
+     "note": "F4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "6": "closed", "7": "closed"},
+     "alternates": []
+    },
+    "66": {
+     "note": "F#4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed", "5": "closed", "6": "closed"},
+     "alternates": []
+    },
+    "67": {
+     "note": "G4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed"},
+     "alternates": []
+    },
+    "68": {
+     "note": "G#4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "4": "closed", "5": "closed", "6": "half"},
+     "alternates": []
+    },
+    "69": {
+     "note": "A4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed"},
+     "alternates": []
+    },
+    "70": {
+     "note": "Bb4",
+     "holes": {"0": "closed", "1": "closed", "3": "closed", "4": "closed"},
+     "alternates": []
+    },
+    "71": {
+     "note": "B4",
+     "holes": {"0": "closed", "1": "closed"},
+     "alternates": [
+      {"0": "closed", "2": "closed", "3": "closed"}
+     ]
+    },
+    "72": {
+     "note": "C5",
+     "holes": {"0": "closed", "2": "closed"},
+     "alternates": []
+    },
+    "73": {
+     "note": "C#5",
+     "holes": {"1": "closed", "2": "closed"},
+     "alternates": [
+      {"0": "closed"}
+     ]
+    },
+    "74": {
+     "note": "D5",
+     "holes": {"2": "closed"},
+     "alternates": []
+    },
+    "75": {
+     "note": "Eb5",
+     "holes": {"2": "closed", "3": "closed", "4": "closed", "5": "closed", "6": "closed"},
+     "alternates": []
+    },
+    "76": {
+     "note": "E5",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "5": "closed"},
+     "alternates": []
+    },
+    "77": {
+     "note": "F5",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "6": "closed"},
+     "alternates": []
+    },
+    "78": {
+     "note": "F#5",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed", "3": "closed", "5": "closed"},
+     "alternates": []
+    },
+    "79": {
+     "note": "G5",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed", "3": "closed"},
+     "alternates": []
+    },
+    "80": {
+     "note": "G#5",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed", "4": "closed"},
+     "alternates": []
+    },
+    "81": {
+     "note": "A5",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed"},
+     "alternates": []
+    },
+    "82": {
+     "note": "Bb5",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed", "4": "closed", "5": "closed", "6": "closed"},
+     "alternates": []
+    },
+    "83": {
+     "note": "B5",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed", "4": "closed", "5": "closed"},
+     "alternates": [
+      {"0": "pinch", "1": "closed", "5": "closed", "6": "closed", "7": "closed"}
+     ]
+    },
+    "84": {
+     "note": "C6",
+     "holes": {"0": "pinch", "1": "closed", "4": "closed", "5": "closed"},
+     "alternates": []
+    },
+    "85": {
+     "note": "C#6",
+     "holes": {"0": "pinch", "1": "closed", "3": "closed", "4": "closed", "5": "closed", "7": "closed"},
+     "alternates": []
+    },
+    "86": {
+     "note": "D6",
+     "holes": {"0": "pinch", "1": "closed", "3": "closed", "4": "closed", "6": "closed"},
+     "alternates": []
+    }
+   }
+  },
+  "recorder-c-german": {
+   "kind": "recorder",
+   "source": "https://www.yamaha.com/ja/musical_instrument_guide/common/images/recorder/fingering_german.pdf",
+   "notes": {
+    "60": {
+     "note": "C4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "5": "closed", "6": "closed", "7": "closed"},
+     "alternates": []
+    },
+    "61": {
+     "note": "C#4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "5": "closed", "6": "closed", "7": "half"},
+     "alternates": []
+    },
+    "62": {
+     "note": "D4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "5": "closed", "6": "closed"},
+     "alternates": []
+    },
+    "63": {
+     "note": "Eb4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "5": "closed", "6": "half"},
+     "alternates": []
+    },
+    "64": {
+     "note": "E4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "5": "closed"},
+     "alternates": []
+    },
+    "65": {
+     "note": "F4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed", "4": "closed"},
+     "alternates": []
+    },
+    "66": {
+     "note": "F#4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed", "5": "closed", "6": "closed", "7": "closed"},
+     "alternates": []
+    },
+    "67": {
+     "note": "G4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed"},
+     "alternates": []
+    },
+    "68": {
+     "note": "G#4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "4": "closed", "5": "closed", "6": "half"},
+     "alternates": []
+    },
+    "69": {
+     "note": "A4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed"},
+     "alternates": []
+    },
+    "70": {
+     "note": "Bb4",
+     "holes": {"0": "closed", "1": "closed", "3": "closed", "4": "closed"},
+     "alternates": []
+    },
+    "71": {
+     "note": "B4",
+     "holes": {"0": "closed", "1": "closed"},
+     "alternates": [
+      {"0": "closed", "2": "closed", "3": "closed"}
+     ]
+    },
+    "72": {
+     "note": "C5",
+     "holes": {"0": "closed", "2": "closed"},
+     "alternates": []
+    },
+    "73": {
+     "note": "C#5",
+     "holes": {"1": "closed", "2": "closed"},
+     "alternates": [
+      {"0": "closed"}
+     ]
+    },
+    "74": {
+     "note": "D5",
+     "holes": {"2": "closed"},
+     "alternates": []
+    },
+    "75": {
+     "note": "Eb5",
+     "holes": {"2": "closed", "3": "closed", "4": "closed", "5": "closed", "6": "closed"},
+     "alternates": []
+    },
+    "76": {
+     "note": "E5",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "5": "closed"},
+     "alternates": []
+    },
+    "77": {
+     "note": "F5",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed", "3": "closed", "4": "closed"},
+     "alternates": []
+    },
+    "78": {
+     "note": "F#5",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed", "3": "closed", "5": "closed", "7": "closed"},
+     "alternates": [
+      {"0": "pinch", "1": "closed", "2": "closed", "3": "closed", "5": "closed", "6": "half"}
+     ]
+    },
+    "79": {
+     "note": "G5",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed", "3": "closed"},
+     "alternates": []
+    },
+    "80": {
+     "note": "G#5",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed", "3": "closed", "5": "closed", "6": "closed", "7": "closed"},
+     "alternates": []
+    },
+    "81": {
+     "note": "A5",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed"},
+     "alternates": []
+    },
+    "82": {
+     "note": "Bb5",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed", "4": "closed", "5": "closed", "6": "closed"},
+     "alternates": []
+    },
+    "83": {
+     "note": "B5",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed", "4": "closed", "5": "closed"},
+     "alternates": []
+    },
+    "84": {
+     "note": "C6",
+     "holes": {"0": "pinch", "1": "closed", "4": "closed", "5": "closed"},
+     "alternates": []
+    },
+    "85": {
+     "note": "C#6",
+     "holes": {"0": "pinch", "1": "closed", "3": "closed", "4": "closed", "6": "closed", "7": "closed"},
+     "alternates": []
+    },
+    "86": {
+     "note": "D6",
+     "holes": {"0": "pinch", "1": "closed", "3": "closed", "4": "closed", "6": "closed"},
+     "alternates": []
+    }
+   }
+  },
+  "recorder-f-baroque": {
+   "kind": "recorder",
+   "source": "https://www.yamaha.com/ja/musical_instrument_guide/common/images/recorder/fingering_alto.pdf",
+   "notes": {
+    "65": {
+     "note": "F4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "5": "closed", "6": "closed", "7": "closed"},
+     "alternates": []
+    },
+    "66": {
+     "note": "F#4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "5": "closed", "6": "closed", "7": "half"},
+     "alternates": []
+    },
+    "67": {
+     "note": "G4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "5": "closed", "6": "closed"},
+     "alternates": []
+    },
+    "68": {
+     "note": "G#4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "5": "closed", "6": "half"},
+     "alternates": []
+    },
+    "69": {
+     "note": "A4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "5": "closed"},
+     "alternates": []
+    },
+    "70": {
+     "note": "Bb4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "6": "closed", "7": "closed"},
+     "alternates": []
+    },
+    "71": {
+     "note": "B4",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed", "5": "closed", "6": "closed"},
+     "alternates": []
+    },
+    "72": {
+     "note": "C5",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "3": "closed"},
+     "alternates": []
+    },
+    "73": {
+     "note": "C#5",
+     "holes": {"0": "closed", "1": "closed", "2": "closed", "4": "closed", "5": "closed", "6": "half"},
+     "alternates": []
+    },
+    "74": {
+     "note": "D5",
+     "holes": {"0": "closed", "1": "closed", "2": "closed"},
+     "alternates": []
+    },
+    "75": {
+     "note": "Eb5",
+     "holes": {"0": "closed", "1": "closed", "3": "closed", "4": "closed"},
+     "alternates": []
+    },
+    "76": {
+     "note": "E5",
+     "holes": {"0": "closed", "1": "closed"},
+     "alternates": [
+      {"0": "closed", "2": "closed", "3": "closed"}
+     ]
+    },
+    "77": {
+     "note": "F5",
+     "holes": {"0": "closed", "2": "closed"},
+     "alternates": []
+    },
+    "78": {
+     "note": "F#5",
+     "holes": {"1": "closed", "2": "closed"},
+     "alternates": [
+      {"0": "closed"}
+     ]
+    },
+    "79": {
+     "note": "G5",
+     "holes": {"2": "closed"},
+     "alternates": []
+    },
+    "80": {
+     "note": "G#5",
+     "holes": {"2": "closed", "3": "closed", "4": "closed", "5": "closed", "6": "closed"},
+     "alternates": []
+    },
+    "81": {
+     "note": "A5",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "5": "closed"},
+     "alternates": []
+    },
+    "82": {
+     "note": "Bb5",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed", "3": "closed", "4": "closed", "6": "closed"},
+     "alternates": []
+    },
+    "83": {
+     "note": "B5",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed", "3": "closed", "5": "closed"},
+     "alternates": []
+    },
+    "84": {
+     "note": "C6",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed", "3": "closed"},
+     "alternates": []
+    },
+    "85": {
+     "note": "C#6",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed", "4": "closed"},
+     "alternates": []
+    },
+    "86": {
+     "note": "D6",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed"},
+     "alternates": []
+    },
+    "87": {
+     "note": "Eb6",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed", "4": "closed", "5": "closed", "6": "closed"},
+     "alternates": []
+    },
+    "88": {
+     "note": "E6",
+     "holes": {"0": "pinch", "1": "closed", "2": "closed", "4": "closed", "5": "closed"},
+     "alternates": [
+      {"0": "pinch", "1": "closed", "5": "closed", "6": "closed", "7": "closed"}
+     ]
+    },
+    "89": {
+     "note": "F6",
+     "holes": {"0": "pinch", "1": "closed", "4": "closed", "5": "closed"},
+     "alternates": []
+    },
+    "90": {
+     "note": "F#6",
+     "holes": {"0": "pinch", "1": "closed", "3": "closed", "4": "closed", "5": "closed", "7": "closed"},
+     "alternates": [],
+     "bell": "closed"
+    },
+    "91": {
+     "note": "G6",
+     "holes": {"0": "pinch", "1": "closed", "3": "closed", "4": "closed", "6": "closed"},
+     "alternates": []
+    }
+   }
+  },
+  "sax": {
+   "kind": "sax",
+   "source": "https://musescore.com/articles/materials/saxophone/saxophone-fingering-chart",
+   "notes": {
+    "58": {
+     "note": "Bb3",
+     "keys": ["L1", "L2", "L3", "R1", "R2", "R3", "lowBb", "lowC"],
+     "alternates": []
+    },
+    "59": {
+     "note": "B3",
+     "keys": ["L1", "L2", "L3", "R1", "R2", "R3", "lowB", "lowC"],
+     "alternates": []
+    },
+    "60": {
+     "note": "C4",
+     "keys": ["L1", "L2", "L3", "R1", "R2", "R3", "lowC"],
+     "alternates": []
+    },
+    "61": {
+     "note": "C#4",
+     "keys": ["L1", "L2", "L3", "R1", "R2", "R3", "lowCs", "lowC"],
+     "alternates": []
+    },
+    "62": {
+     "note": "D4",
+     "keys": ["L1", "L2", "L3", "R1", "R2", "R3"],
+     "alternates": []
+    },
+    "63": {
+     "note": "Eb4",
+     "keys": ["L1", "L2", "L3", "R1", "R2", "R3", "Eb"],
+     "alternates": []
+    },
+    "64": {
+     "note": "E4",
+     "keys": ["L1", "L2", "L3", "R1", "R2"],
+     "alternates": []
+    },
+    "65": {
+     "note": "F4",
+     "keys": ["L1", "L2", "L3", "R1"],
+     "alternates": []
+    },
+    "66": {
+     "note": "F#4",
+     "keys": ["L1", "L2", "L3", "R2"],
+     "alternates": [
+      ["L1", "L2", "L3", "R1", "sideFs"]
+     ]
+    },
+    "67": {
+     "note": "G4",
+     "keys": ["L1", "L2", "L3"],
+     "alternates": []
+    },
+    "68": {
+     "note": "G#4",
+     "keys": ["L1", "L2", "L3", "Gs"],
+     "alternates": []
+    },
+    "69": {
+     "note": "A4",
+     "keys": ["L1", "L2"],
+     "alternates": []
+    },
+    "70": {
+     "note": "Bb4",
+     "keys": ["L1", "L2", "sideBb"],
+     "alternates": [
+      ["L1", "bis"],
+      ["L1", "R1"]
+     ]
+    },
+    "71": {
+     "note": "B4",
+     "keys": ["L1"],
+     "alternates": []
+    },
+    "72": {
+     "note": "C5",
+     "keys": ["L2"],
+     "alternates": [
+      ["L1", "sideC"]
+     ]
+    },
+    "73": {
+     "note": "C#5",
+     "keys": [],
+     "alternates": []
+    },
+    "74": {
+     "note": "D5",
+     "keys": ["octave", "L1", "L2", "L3", "R1", "R2", "R3"],
+     "alternates": []
+    },
+    "75": {
+     "note": "Eb5",
+     "keys": ["octave", "L1", "L2", "L3", "R1", "R2", "R3", "Eb"],
+     "alternates": []
+    },
+    "76": {
+     "note": "E5",
+     "keys": ["octave", "L1", "L2", "L3", "R1", "R2"],
+     "alternates": []
+    },
+    "77": {
+     "note": "F5",
+     "keys": ["octave", "L1", "L2", "L3", "R1"],
+     "alternates": []
+    },
+    "78": {
+     "note": "F#5",
+     "keys": ["octave", "L1", "L2", "L3", "R2"],
+     "alternates": [
+      ["octave", "L1", "L2", "L3", "R1", "sideFs"]
+     ]
+    },
+    "79": {
+     "note": "G5",
+     "keys": ["octave", "L1", "L2", "L3"],
+     "alternates": []
+    },
+    "80": {
+     "note": "G#5",
+     "keys": ["octave", "L1", "L2", "L3", "Gs"],
+     "alternates": []
+    },
+    "81": {
+     "note": "A5",
+     "keys": ["octave", "L1", "L2"],
+     "alternates": []
+    },
+    "82": {
+     "note": "Bb5",
+     "keys": ["octave", "L1", "L2", "sideBb"],
+     "alternates": [
+      ["octave", "L1", "bis"],
+      ["octave", "L1", "R1"]
+     ]
+    },
+    "83": {
+     "note": "B5",
+     "keys": ["octave", "L1"],
+     "alternates": []
+    },
+    "84": {
+     "note": "C6",
+     "keys": ["octave", "L2"],
+     "alternates": [
+      ["octave", "L1", "sideC"]
+     ]
+    },
+    "85": {
+     "note": "C#6",
+     "keys": ["octave"],
+     "alternates": []
+    },
+    "86": {
+     "note": "D6",
+     "keys": ["octave", "palmD"],
+     "alternates": []
+    },
+    "87": {
+     "note": "Eb6",
+     "keys": ["octave", "palmD", "palmEb"],
+     "alternates": []
+    },
+    "88": {
+     "note": "E6",
+     "keys": ["octave", "palmD", "palmEb", "highE"],
+     "alternates": [
+      ["octave", "frontF", "L2", "L3"]
+     ]
+    },
+    "89": {
+     "note": "F6",
+     "keys": ["octave", "palmD", "palmEb", "palmF", "highE"],
+     "alternates": [
+      ["octave", "frontF", "L2"]
+     ]
+    },
+    "90": {
+     "note": "F#6",
+     "keys": ["octave", "palmD", "palmEb", "palmF", "highE", "highFs"],
+     "alternates": [],
+     "requires": "highFs"
+    }
+   }
+  }
+ },
+ "instruments": [
+  {
+   "id": "soprano-recorder",
+   "ja": "ソプラノリコーダー",
+   "en": "Soprano recorder",
+   "charts": {
+    "baroque": "recorder-c-baroque",
+    "german": "recorder-c-german"
+   },
+   "soundingOffset": 12,
+   "fromConcert": 0,
+   "range": [
+    60,
+    86
+   ]
+  },
+  {
+   "id": "alto-recorder",
+   "ja": "アルトリコーダー",
+   "en": "Alto recorder",
+   "charts": {
+    "baroque": "recorder-f-baroque"
+   },
+   "soundingOffset": 0,
+   "fromConcert": 0,
+   "range": [
+    65,
+    91
+   ]
+  },
+  {
+   "id": "alto-sax",
+   "ja": "アルトサックス",
+   "en": "Alto saxophone",
+   "charts": {
+    "standard": "sax"
+   },
+   "soundingOffset": -9,
+   "fromConcert": 9,
+   "range": [
+    58,
+    89
+   ],
+   "optionalHigh": 90
+  },
+  {
+   "id": "tenor-sax",
+   "ja": "テナーサックス",
+   "en": "Tenor saxophone",
+   "charts": {
+    "standard": "sax"
+   },
+   "soundingOffset": -14,
+   "fromConcert": 14,
+   "range": [
+    58,
+    89
+   ],
+   "optionalHigh": 90
+  }
+ ]
+}

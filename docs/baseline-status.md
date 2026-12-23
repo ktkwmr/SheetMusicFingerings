@@ -1,20 +1,20 @@
-# ベースラインの実施状況（Note Namer）
+# ベースラインの実施状況（Sheet Music Fingerings）
 
-基準: WEBAPP_BASELINE.md（最終更新 2026-10-21 版）
+基準: WEBAPP_BASELINE.md（最終更新 2026-12-18 版（コミット `5facf9b`））
 
-ktkwmr/SheetMusicPlayer（コミット `c9bd5ee`）からコピーして作ったので、ファイルで決まる項目は流用元の状態を引き継いでいる。Cloudflare・トップページ・Search Console などリポジトリの外の作業は、このアプリ用にやり直す（👤 待ち）。
+ktkwmr/NoteNamer（コミット `0c5c461`）からコピーして作ったので、ファイルで決まる項目は流用元の状態を引き継いでいる。Cloudflare・トップページ・Search Console などリポジトリの外の作業は、このアプリ用にやり直す（👤 待ち）。
 状態: ✅ 実装済み / ⚠️ 一部 / ❌ 未実装 / 👤 待ち（人間の作業） / — 対象外
 
 ## 0. 変数
 
 | 変数 | 値 |
 |---|---|
-| アプリ名 | Note Namer |
-| スラッグ | `notenamer` |
-| ドメイン | `ktkwmr.com`（9 つ目のアプリ。§0 の **A**: 別 Worker + Route `ktkwmr.com/notenamer*`） |
-| リポジトリ | `ktkwmr/NoteNamer`（公開） |
+| アプリ名 | Sheet Music Fingerings |
+| スラッグ | `sheetmusicfingerings` |
+| ドメイン | `ktkwmr.com`（§0 の **A**: 別 Worker + Route `ktkwmr.com/sheetmusicfingerings*`） |
+| リポジトリ | `ktkwmr/SheetMusicFingerings`（公開） |
 | 運営者・問い合わせ | ktkwmr / GitHub Issues |
-| 言語 | en（既定）+ ja（`/ja/`）+ ko（`/ko/`。アプリの画面と記事・情報ページ。2026-12-07） |
+| 言語 | en（既定）+ ja（`/ja/`） |
 | Web Analytics token | ほかのアプリと同じ |
 | ライセンス | **AGPL-3.0**（homr に合わせた。ベースラインの MIT とは異なる） |
 
@@ -23,8 +23,8 @@ ktkwmr/SheetMusicPlayer（コミット `c9bd5ee`）からコピーして作っ�
 | # | 項目 | 状態 | メモ |
 |---|---|---|---|
 | 1-1〜1-3, 1-5, 1-6 | アカウント類・開発環境 | ✅ | 既存アプリで実施済み |
-| 1-4 | Claude の GitHub App にリポジトリを許可 | ✅ | |
-| 1-8 | Cloudflare の GitHub App にリポジトリを許可 | ✅ | 2026-11-10 確認（PR #2 に「Workers Builds: notenamer」のチェックが付いた） |
+| 1-4 | Claude の GitHub App にリポジトリを許可 | ✅ | このリポジトリに push できることを確認（2026-12-23） |
+| 1-8 | Cloudflare の GitHub App にリポジトリを許可 | 👤 待ち | https://github.com/settings/installations → Cloudflare Workers and Pages → Configure |
 
 ## 2. 土台とホスティング
 
@@ -32,7 +32,7 @@ ktkwmr/SheetMusicPlayer（コミット `c9bd5ee`）からコピーして作っ�
 |---|---|---|---|
 | 2-1 | wrangler.jsonc | ✅ | `routes`・`workers_dev: false`・`preview_urls: true`・`previews: {}` |
 | 2-2 | `/` → `/<slug>/` の転送 | — | ドメイン直下は `ktkwmr/ktkwmr.com` |
-| 2-3 | 404.html | ✅ | `wrangler dev` で `/notenamer/` 以下の不明な URL が 404 になることを確認 |
+| 2-3 | 404.html | ✅ | `wrangler dev` で `/sheetmusicfingerings/` 以下の不明な URL が 404 になることを確認 |
 | 2-4 | .gitignore | ✅ | `.engine-cache/`（エンジン作成用のダウンロード）も除外 |
 | 2-5 | .gitattributes（LF） | ✅ | |
 | 2-6 | 生成スクリプトの `--check` | ✅ | `build-ja.mjs`・`build-pages.mjs`・`build-engine.py --check`（ファイルの有無と 25MiB 以下） |
@@ -40,20 +40,20 @@ ktkwmr/SheetMusicPlayer（コミット `c9bd5ee`）からコピーして作っ�
 | 2-8 | LICENSE | ✅ | AGPL-3.0（homr のライセンス本文） |
 | 2-9 | CLAUDE.md | ✅ | |
 | 2-10 | バージョン番号なし・キャッシュ名固定 | ✅ | 画面にバージョンは出さない。エンジンだけはフォルダ名でバージョン管理（`engine/v4/`、中身を変えたら上げる） |
-| 2-11 | Cloudflare に接続・ルート設定 | ✅ | 2026-11-09 にリポジトリを接続（Worker `notenamer`）。最初の `main` のビルドは、`main` がまだ流用元の設定（Worker 名 `sheetmusicplayer`、Route `ktkwmr.com/sheetmusicplayer*`）だったため、Route が本物の Sheet Music Player の Worker と重なって失敗した（本物は無事）。PR #1 のマージ後、2026-11-10 に Route `ktkwmr.com/notenamer*` が `notenamer` に付いていることを確認。workers.dev の本番 URL は OFF、プレビュー URL は ON。**確認する場所**: Cloudflare の Workers & Pages → `notenamer` → 上のタブの **Domains** →「Custom Domains and Routes」（Settings の中ではない） |
-| 2-13 | 自動デプロイの確認 | ✅ | 2026-11-10 確認。`main` の PR #2 のコミットが Workers Builds で Ready になり Active（Deployments タブ）。本番 https://ktkwmr.com/notenamer/ と /ja/ が表示され、Sheet Music Player も無事 |
-| 2-14 | 2 つ目以降のアプリの設定 | ✅ | sitemap は `public/notenamer/sitemap.xml`。`ktkwmr/ktkwmr.com` の `robots.txt` に `Sitemap:` 行あり（ktkwmr.com #13） |
+| 2-11 | Cloudflare に接続・ルート設定 | ⚠️ | 2026-12-23 に運営者がリポジトリを接続。Production branch が `main` かは未確認。Worker 名は `sheetmusicfingerings`。`main` の `wrangler.jsonc` は名前と Route を直してあるので、Note Namer の Route とは重ならない |
+| 2-13 | 自動デプロイの確認 | 👤 待ち | PR 1 のマージ後に、`main` のビルドが本番に出たかを確認 |
+| 2-14 | 2 つ目以降のアプリの設定 | ⚠️ | sitemap は `public/sheetmusicfingerings/sitemap.xml`。`ktkwmr/ktkwmr.com` の `robots.txt` への追加は公開時 |
 | 2-15 | トップページ | — | `ktkwmr/ktkwmr.com` |
-| 2-16 | トップページへのアプリの追加 | ✅ | `ktkwmr/ktkwmr.com` #13 で `home.mjs` の `APPS`・`ICON`・`PREVIEW` に追加済み。2026-11-10 に内容が今のアプリ（書き方 10 種類・記事 7 本）と合っていることを確認。記事・名前・説明・アイコン・画面を変えたら直す |
+| 2-16 | トップページへのアプリの追加 | ❌ | 公開時に `ktkwmr/ktkwmr.com` へ PR（`docs/handoff.md` の手順 7） |
 
 ## 3. PWA
 
 | # | 項目 | 状態 | メモ |
 |---|---|---|---|
 | 3-1 | manifest.json | ✅ | |
-| 3-2 | アイコン一式 | ✅ | 音符と、その下の名札（ラベル）。言語に依存しない形 |
+| 3-2 | アイコン一式 | ❌ | まだ Note Namer のアイコンのまま。PR 6 で作る |
 | 3-3 | PWA/iOS 用 meta | ✅ | |
-| 3-4 | sw.js（ネットワーク優先） | ✅ | 例外: 読み取りエンジン（`engine/`）はキャッシュ優先。`omr-worker.mjs` が専用のキャッシュ `notenamer-engine-<version>` に保存し、sw.js はそこから返すだけ（130MB を二重に持たない） |
+| 3-4 | sw.js（ネットワーク優先） | ✅ | 例外: 読み取りエンジン（`engine/`）はキャッシュ優先。`omr-worker.mjs` が専用のキャッシュ `sheetmusicfingerings-engine-<version>` に保存し、sw.js はそこから返すだけ（130MB を二重に持たない） |
 | 3-5 | SW 登録 | ✅ | |
 | 3-6 | `file://` 不可の説明 | ✅ | README |
 | 3-7 | インストールの案内 | ❌ | 任意 |
@@ -66,18 +66,18 @@ ktkwmr/SheetMusicPlayer（コミット `c9bd5ee`）からコピーして作っ�
 | 4-1 | I18N と data-i18n | ✅ | |
 | 4-2 | 言語の決め方 | ✅ | |
 | 4-3 | 日本語ページの自動生成 | ✅ | |
-| 4-4 | 日本語の検索用タイトル・説明 | ✅ | `scripts/build-ja.mjs` の冒頭。「Note Namer – 楽譜にドレミを振る無料アプリ（写真・PDFから音名付きの楽譜）」（2026-11-10 運営者が了承）。韓国語も同じ所（`PAGES.ko`） |
+| 4-4 | 日本語の検索用タイトル・説明 | ✅ | 引き継ぎ資料のタイトル「Sheet Music Fingerings｜楽譜の写真に運指を自動表示（リコーダー・サックス対応）」。説明文は運指の表示（PR 2）に合わせて直す |
 | 4-5 | 和文の lang 固定 | — | 和文を表示する部分はない |
-| 4-6 | 3 言語目 | ✅ | 韓国語（`/ko/`）。アクセスの国別で韓国が上位にあるため（`docs/handoff.md`）。はじめはアプリの画面だけで、同じ日に記事 7 本・about・privacy も韓国語にした（運営者の指示）。`layout.mjs` の `LANGS`・`APP_PATH`・`UI` に ko を足し、記事は `scripts/pages/<slug>.mjs` の `ko`。`build-ja.mjs` が ja と ko を生成し、`I18N` の全言語のキーが `en` とそろっているかも確かめる |
+| 4-6 | 3 言語目 | — | 韓国語はこのアプリでは外した（引き継ぎ資料） |
 
 ## 5. SEO と SNS 表示
 
 | # | 項目 | 状態 | メモ |
 |---|---|---|---|
-| 5-1〜5-3 | title・description・canonical・hreflang・OGP | ✅ | 音名のアプリとして書き直した（PR 3） |
-| 5-4 | og-image.png | ✅ | `scripts/og-image.html` から生成（音符の下に C D E とドレミ） |
+| 5-1〜5-3 | title・description・canonical・hreflang・OGP | ⚠️ | title は最終形。description などは音名の説明のままなので PR 2 で直す |
+| 5-4 | og-image.png | ❌ | 名前だけ差し替えた仮のもの。PR 6 で作る |
 | 5-5 | JSON-LD | ✅ | `browserRequirements` に JSPI が必要なこと（動作確認は PC の Chrome・Edge、iPhone の Safari、Android の Chrome。Firefox 153・Mac／iPad の Safari 27 は未確認） |
-| 5-6 | robots.txt・sitemap | ✅ | sitemap は生成済み。robots.txt は `ktkwmr/ktkwmr.com` に記載 |
+| 5-6 | robots.txt・sitemap | ⚠️ | sitemap は生成済み。robots.txt は公開時に `ktkwmr/ktkwmr.com` で |
 | 5-7 | h1 | ✅ | |
 | 5-8 | 見えるテキスト | ✅ | 冒頭の説明と、撮影のコツ |
 | 5-10 | アプリごとの sitemap | ✅ | |
@@ -96,12 +96,12 @@ ktkwmr/SheetMusicPlayer（コミット `c9bd5ee`）からコピーして作っ�
 | # | 項目 | 状態 | メモ |
 |---|---|---|---|
 | 7-1 | アプリ内のプライバシー | ✅ | 楽譜を送らないこと、カメラ、保存するデータ |
-| 7-2 | プライバシーポリシー | ✅ | 制定日 2026-10-22 |
+| 7-2 | プライバシーポリシー | ✅ | 制定日 2026-12-23 |
 | 7-3 | 運営者情報 | ✅ | 免責（読み取り結果の正確さ・楽譜の利用）、AGPL と homr |
 | 7-4 | 問い合わせ窓口 | ✅ | メール（ktkwmrdev@gmail.com）と GitHub Issues。about・privacy・アプリ内の説明に記載 |
 | 7-5 | 文言のそろえ | ✅ | |
 | 7-6 | 例のコンテンツ | ✅ | 楽譜を開いていないときに見本（歓喜の歌の MusicXML、`scripts/sample-score.mjs`）を表示。エンジンのダウンロードなし、保存しない |
-| 7-7 | 外部リンクの確認 | ✅ | 2026-11-10。サイト内のリンクはファイルの有無をスクリプトで、外部リンク（GitHub・ktkwmr.com・Cloudflare のプライバシーポリシー・homr）は運営者がブラウザで確認 |
+| 7-7 | 外部リンクの確認 | 👤 待ち | 公開前に確認 |
 
 ## 8. ライセンス
 
@@ -128,27 +128,27 @@ ktkwmr/SheetMusicPlayer（コミット `c9bd5ee`）からコピーして作っ�
 | 9-11 | ダイアログのフォーカス | ✅ | |
 | 9-12 | ステータスバーのにじみ | ⚠️ | PC・タブレットはヘッダーを sticky に。スマホ（幅 900px 以下・高さ 520px 以下）は楽譜を広く見せるためヘッダーをスクロールさせ、代わりに `body::before`（高さ `env(safe-area-inset-top)`、不透明、sticky）を上端に置き、その下に再生・停止の行だけを sticky にしている。iPhone 実機での効果は未確認 |
 | 9-15 | 再生コントロール | ✅ | ▶／❚❚ をアイコンだけで切り替え、■ で止めて最初に戻る。Space・Home |
-| 9-18 | 関連アプリへのリンク | ✅ | メイン機能の下の `<nav class="related">` に 2 つ（定義は webapp-baseline の `related-apps.json`、文言は `I18N` の `rel.*`） |
+| 9-18 | 関連アプリへのリンク | ⚠️ | Note Namer と同じ 2 つを仮に置いている。`related-apps.json` にこのアプリを足すときに決める |
 
 ## 10〜15
 
 | # | 項目 | 状態 | メモ |
 |---|---|---|---|
 | 10-1 | 生成の仕組み | ✅ | `scripts/pages/<slug>.mjs`（英日韓を別々に書く）、共通部品は `parts.mjs` |
-| 10-2 | 最初の記事 | ✅ | 使い方ガイド・音名の対応表・五線譜の音の読み方・♯♭と調号・FAQ・撮り方のコツ・読み取りミスの直し方（7 本）。流用元の速度記号・MusicXML・OMR の記事は削除 |
-| 10-3 | 表は計算で | ✅ | 速度記号の表はアプリの `TEMPO_TERMS` から（範囲外ならビルドが止まる）。撮り方の比較表は実測（`photo-results.json`） |
-| 10-4 | 画面写真 | ⚠️ | `scripts/render-guide-images.mjs`（PC・英日韓。`--lang ko` で 1 言語だけ）。スマホでも動作を確認できたが、スマホの画面写真はまだ撮っていない（任意） |
+| 10-2 | 最初の記事 | ⚠️ | `guide`・`faq` だけ（内容は PR 6 で書き直す） |
+| 10-3 | 表は計算で | — | 表のある記事はまだない（PR 6 で `fingerings.json` から作る） |
+| 10-4 | 画面写真 | ⚠️ | 名前を差し替えた画面で撮り直した。PR 6 でもう一度撮る |
 | 10-5 | 導線 | ✅ | 記事末尾の「アプリを開く」、フッターに全記事、言語の切り替え（ほかの 2 言語へのリンク）。アプリ側は設定メニューと「使い方」の 2 か所 |
 | 10-6 | 公開前の UX レビュー | ⚠️ | 390px で横スクロールが出ないことを Playwright で確認（sharps-and-flats・guide）。全記事の目視は人間の確認で |
-| 10-7 | 人間の内容確認 | ✅ | 2026-11-10 に運営者が本番で確認（`docs/article-review.md`） |
+| 10-7 | 人間の内容確認 | 👤 待ち | PR 6 で |
 | 11-1〜11-3 | Web Analytics | ✅ | 同じ token |
-| 11-4 | 本番での beacon 確認 | ✅ | 2026-11-10 に運営者が確認（COEP `credentialless` の下でも読み込める）。Web Analytics の集計への反映は翌日以降に見る |
-| 17 | Zaraz + GA4（同意したときだけ） | ✅ | 2026-11-28 に実装（`docs/analytics.md`）。Configuration Rule の削除（17-13）と GA4 のカスタム定義の登録は済み（2026-12-05 にユーザーが確認） |
+| 11-4 | 本番での beacon 確認 | 👤 待ち | 公開後 |
+| 17 | Zaraz + GA4（同意したときだけ） | ✅ | Note Namer のものを引き継いだ。イベント名の前置きは `smf_`（`docs/analytics.md`） |
 | 12-1, 12-2 | Actions | ✅ | |
-| 13 | 公開直前の確認 | ✅ | 2026-11-10 に運営者が本番で確認（読み取り → 表示 → 再生、印刷・画像、404、sitemap、記事）。iPhone の印刷は 9-6 |
-| 14 | Search Console など | ⚠️ | Bing Webmaster Tools の Sitemaps に `/notenamer/sitemap.xml` があることを確認（2026-12-05）。Search Console は未記録 |
+| 13 | 公開直前の確認 | 👤 待ち | 公開時 |
+| 14 | Search Console など | 👤 待ち | 公開後 |
 | 15 | 広告 | 🚧 | 2026-11-29: AdSense のアカウント作成（パブリッシャー ID `pub-5703073140543525`、サイト `ktkwmr.com`）。アプリの画面にだけ `adsbygoogle.js` を入れ、CSP・プライバシーの説明を更新。広告の枠（他サイトの iframe）が COEP の下では出ないので COOP/COEP を外した（エンジンは 1 スレッドなので影響なし）。形式は自動広告のアンカー広告だけ（自前の固定枠は AdSense では PC の幅 300px 以下のみ、オートリフレッシュは禁止）。`ads.txt`・確認用の meta は `ktkwmr/ktkwmr.com`。審査待ち |
 
 ## このアプリで見つかった、ベースラインに足す候補
 
-2026-11-10 に整理した。2-19（コピーで作るアプリ）・3-9・4-7・10-8・12-9 はベースラインに入っていた。残りは webapp-baseline #21 で 2-20（大きなファイル）・6-6（COEP `credentialless`）・9-6（iOS の印刷）・2-11・2-13・11-4・12-11・§16 に足した。新しい候補はここに書く。
+まだない。
