@@ -250,6 +250,7 @@
     .pick-grid .big span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .names-bar .inst .mine-btn { display: flex; justify-content: flex-start; align-items: center; gap: 6px; padding: 0 12px; font-size: 13px; }
     .mine-btn b { flex: 1 1 auto; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mine-btn .cap { flex: none; font-weight: 400; color: var(--subtle); }
     .mine-btn .change { flex: none; font-weight: 400; text-decoration: underline; }
     .names-bar select { height: var(--ctl-h); max-width: 100%; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; padding: 0 8px; }
     .names-bar select:focus { outline: none; border-color: var(--ink); }
@@ -502,7 +503,7 @@
           <p class="hint" data-i18n="part.hint">The score shows and plays only the part you choose. You can change it at any time with “Part”.</p>
         </div>
         <div class="names-bar" id="namesBar" hidden>
-          <div class="inst" id="partRow" hidden><button type="button" class="chip mine-btn" id="mineBtn"><span class="lbl" data-i18n="part">Part:</span> <b id="mineName"></b><span class="change" data-i18n="part.change">Change</span></button></div>
+          <div class="inst" id="partRow" hidden><button type="button" class="chip mine-btn" id="mineBtn"><span class="cap" data-i18n="part">Part:</span> <b id="mineName"></b><span class="change" data-i18n="part.change">Change</span></button></div>
           <div class="inst" id="instRow" role="group" aria-labelledby="instLabel"><span class="lbl" id="instLabel"></span></div>
           <div class="inst" id="fingRow" role="group" aria-label="Recorder type" data-i18n-attr="aria-label:fing.label" hidden>
             <span class="lbl" data-i18n="fing.label">Recorder type</span>
