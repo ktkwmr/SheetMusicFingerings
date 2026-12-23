@@ -1,6 +1,6 @@
 # Sheet Music Fingerings
 
-楽譜の写真・画像・PDF・MusicXML を、ブラウザ内の光学楽譜認識（homr）で読み取り、選んだ楽器（リコーダー・サックス）の運指図をすべての音符の下に付けて表示・印刷・保存・共有する Web アプリ（開発中。いまは音名だけを付ける）。公開予定の URL: https://ktkwmr.com/sheetmusicfingerings/ （日本語: /sheetmusicfingerings/ja/）
+楽譜の写真・画像・PDF・MusicXML を、ブラウザ内の光学楽譜認識（homr）で読み取り、選んだ楽器（リコーダー・サックス）の運指図をすべての音符の下に付けて表示・印刷・保存・共有する Web アプリ（開発中。いまは画面に運指図と音名、印刷・画像には音名だけ）。公開予定の URL: https://ktkwmr.com/sheetmusicfingerings/ （日本語: /sheetmusicfingerings/ja/）
 構成・開発・デプロイの詳細は README.md、仕様と作業手順は `docs/handoff.md`（引き継ぎ資料）を参照。
 
 ## 流用元
@@ -32,9 +32,9 @@
 - 対応環境: 動作確認は PC の Chrome・Edge 137 以降、iPhone の Safari（iOS 27.2、読み取り → 再生まで。COEP `credentialless` の下でも動いた）、Android の Chrome。エンジンに JSPI が必要で、ないブラウザでは案内を出す（`supported` は `WebAssembly.Suspending` の有無で判定）。JSPI は Firefox 153・Mac／iPad の Safari 27 にも入ったが、これらでは未確認。動作を確かめたら README・記事（`guide`・`faq`）・アプリの文言（`err.unsupported`、JSON-LD の `browserRequirements`）を一緒に直す。
 
 ## ルール
-- 手で編集するのは `public/sheetmusicfingerings/index.html`・`omr-worker.mjs`・`score-model.mjs`・`fragments.mjs`・`note-names.mjs`・`export-pages.mjs`・`editor.mjs`・`sw.js`、`engine/python/`、`scripts/`。
+- 手で編集するのは `public/sheetmusicfingerings/index.html`・`omr-worker.mjs`・`score-model.mjs`・`fragments.mjs`・`note-names.mjs`・`fingerings.mjs`・`export-pages.mjs`・`editor.mjs`・`sw.js`、`engine/python/`、`scripts/`。
   生成ファイルは編集しない:
-  - `public/sheetmusicfingerings/ja/index.html`、記事と情報ページ（`guide/`・`faq/`・`about/`・`privacy/` とその `ja/`）、`sitemap.xml`、見本の楽譜 `sample/ode-to-joy*.musicxml`（`scripts/sample-score.mjs`）→ `node scripts/build-ja.mjs`・`node scripts/build-pages.mjs`（`--check` で確認）
+  - `public/sheetmusicfingerings/ja/index.html`、記事と情報ページ（`guide/`・`faq/`・`about/`・`privacy/` とその `ja/`）、`sitemap.xml`、見本の楽譜 `sample/twinkle*.musicxml`（`scripts/sample-score.mjs`）、`fingerings.json`（`docs/fingerings.json` のコピー。直すのは `docs/` のほう）→ `node scripts/build-ja.mjs`・`node scripts/build-pages.mjs`（`--check` で確認）
   - `public/sheetmusicfingerings/guide/img/` → `node scripts/render-guide-images.mjs`（`npx wrangler dev` を起動してから）
   - `public/sheetmusicfingerings/engine/<version>/`、`vendor/`、`THIRD_PARTY_LICENSES.md` → `python3 scripts/build-engine.py`（`--check` で確認。`engine/python/` だけを変えたときは `--homr-only` で `homr.zip` と manifest だけを作り直せる）
 - 画面の文言は `index.html` の `I18N`（en / ja。キーは 2 言語でそろえる。`build-ja.mjs` が確かめる）に書き、要素には `data-i18n` / `data-i18n-html` / `data-i18n-attr` を付ける。JS で作る文言は `t()` を使う。子要素を持つ要素に `data-i18n` は付けない（`build-ja.mjs` が止まる）。
@@ -73,8 +73,10 @@
 - 流用元にあったループ、パートの強調・消音、MIDI・MP3 の書き出し（`export.mjs`・lamejs）は MVP の画面から外した（`docs/handoff.md`）。戻すときは SheetMusicPlayer の同じコードを移植する。
 - 移調: `state.xml` は移調前のまま持ち、表示・再生・書き出しは `transposeXml` を通す。編集画面は移調した高さで表示・再生する（`model` は移調前のまま。`editor.mjs` は「表示の高さ＝model の高さ＋移調」で描き、入力は移調分を引いて model に書く。再生は `source()` が移調を足す）。
 - 音名（`note-names.mjs`）: `<pitch>` の `<step>`・`<alter>` から決める。MusicXML の `<alter>` は調号・臨時記号込みの実際の高さで、homr の出力もそうなっている（ト長調・ヘ長調の楽譜画像の読み取りで確認）。`addNoteNames` が各音符に `<lyric>` を足し、OSMD に歌詞として描かせる（休符・打楽器・タイの後ろの音には書かない。和音は高い音から `number` 1, 2, …。元の歌詞は消す）。音名は表示・印刷・書き出しのときだけ足し、`state.xml` には入れない。順番は `transposeXml` → `addNoteNames`（音名は移調後の高さ）。`note-names.mjs` を変えたら `npm test`（`tests/note-names.test.mjs`）を通し、画面でも確かめる。
+- 運指図（`fingerings.mjs`）: `withNames` の結果に `addSlots` で歌詞の行（目印 `QQ`＋空白。`SLOT_LINES` 行）を足して OSMD に場所を空けさせ、`osmd.render()` のあとで `drawFingerings` が目印を SVG の図に置き換える（`index.html` の `renderScore`。`osmd.render()` を直接呼ぶと目印がそのまま見える）。図と音名は符頭の中心（`.vf-notehead`）にそろえ、段ごとに、いちばん狭い音符の間隔に収まる大きさにする。音名どうしが重なる段は、1 つおきに 1 行下げる。図の高さが `MIN_DIAGRAM`（56px）より小さくなる楽譜（スマホの 16分音符など）は `#score` を画面より広げ、`#scoreWrap` の中だけ横にスクロールさせる。和音と、同時に始まる 2 声は一番高い音だけ（単音化は PR 3）。サックスの補助キーは位置で描き分け、押すキーのある組だけを描く（`GROUPS`）。目印は画面だけで、MusicXML の保存には入れない。
+- 楽器: `state.instrument`・`state.system`（`baroque`／`german`／`standard`）は楽譜ごと、`prefs.instrument`・`prefs.fingering` は最後に選んだもの（次の楽譜に使う）。`prefs.system` は音名の書き方なので混同しない。
 - 書き方（固定：ドレミ・C D E・Do Re Mi・도레미・ドイツ式・До Ре Ми／移動：ドレミとDo Re Miの移動ド・数字譜・Sa Re Ga。ひらがなは不要と判断して外した。移動の書き方は、`addNoteNames` がパートごとに追う `<key><fifths>` から長調の主音を決めてド・1・Sa にする。短調はラ始まり。調にない音は ♯・♭ を付ける。ドイツ式は ♯・♭ を語尾で書く（Fis・Es・B）。既定はページの言語から（`defaultSystem`：日本語はドレミ（カタカナ）、韓国語は 도레미、ほかは C D E）とクレジットの表示は `localStorage` の `sheetmusicfingerings-prefs`（楽譜ごとではない）。音名の大きさは固定（OSMD の `LyricsHeight` = `NAME_HEIGHT`。大きさの切り替えは不要と判断して外した）。音名がつぶれないよう、`setNameRules` で歌詞の余白と音符の間隔を広げている（画面と A4 のページで共通）。
-- 楽譜を開いていないとき（初回・クリアのあと）は、見本 `sample/ode-to-joy.musicxml`（日本語ページは `-ja`）を表示する（`showSample`）。エンジンはダウンロードしない。`state.sample` の間は保存しない（`saveState` が何もしない。最近の楽譜にも入らない）、「クリア」は押せない。ファイルを開くと入れ替わる。
+- 楽譜を開いていないとき（初回・クリアのあと）は、見本「きらきら星」（ヘ長調・単旋律・F4〜D5。4 楽器とも音域に入り、バロック式とジャーマン式で違うファがある）`sample/twinkle.musicxml`（日本語ページは `-ja`）を表示する（`showSample`）。エンジンはダウンロードしない。`state.sample` の間は保存しない（`saveState` が何もしない。最近の楽譜にも入らない）、「クリア」は押せない。ファイルを開くと入れ替わる。
 - 印刷・画像・共有（`export-pages.mjs`）: 画面とは別の OSMD を `pageFormat: "A4_P"`（`PAGE_ZOOM` 0.8、余白を詰める）で描き、ページごとの SVG の下にタイトル・ページ番号・「Sheet Music Fingerings で作成」（`prefs.credit` で消せる）を入れる。印刷は `#printArea` にページを入れ、`html.printing` の間だけそれ以外を隠す。PNG は SVG をキャンバスに 2 倍で描く。共有は Web Share でページの画像を送る（画像づくりのあいだにブラウザのタップの有効期限が切れたときは、作った画像を `pagesCache` に残して「もう一度押して」と出す）。MusicXML の保存は音名を歌詞として入れた版。
 - 利用状況の計測（Cloudflare Zaraz → GA4、同意バナーで同意した人だけ。ベースライン §17）: `usage-events.js`（ベースラインの雛形のコピー。タップ `smf_tap`・設定の変更 `smf_change`・滞在時間 `smf_engaged`）と、主な機能の `track()`（`index.html` の `addFilesNow()`・`openMusicXml()`・読み取り（Sheet Music Player の `smp_open`・`smp_read` と同じ）・再生・`printNow()`・`savePngs()`・`sharePngs()`・MusicXML の保存）。楽譜の内容（タイトル・ファイル名・音符・画像・エラーの本文）は送らない。イベントを足したら `docs/analytics.md` の表と GA4 のカスタム定義、送る内容を変えたらプライバシーの説明も直す。
 - 外部ホストを足したら `public/_headers` の CSP と、プライバシーの説明（`scripts/pages/privacy.mjs`、アプリ内の `privacy.body`、README）を同じ PR で直す。
@@ -82,7 +84,7 @@
 - アプリの下のフッター（`index.html` の `foot.guides`、英日）に記事の一覧を手で書いている（このアプリはアプリの下の説明に記事の一覧がないため。ベースライン §9-14）。記事を追加・改名・削除したら、ここも直す。
 - 記事（ガイド）はいま `guide`・`faq` の 2 本・英日（`scripts/pages/`）。運指表などの記事は PR 6 で作る（`docs/handoff.md`「記事と広告」。「音ごとに 1 ページ」の大量生成はしない）。`photo-tips`・`fix-errors` は Sheet Music Player、音名の記事は Note Namer のものへリンクし、複製しない（`parts.mjs` の `OTHER_APPS`。ドメイン内の似たページは AdSense の「有用性の低いコンテンツ」の一因になる）。記事には広告を入れない。記事の追加・変更は PR のプレビューで人間が内容を確認してからマージする（`docs/article-review.md`）。
   - 記事の説明（ボタン名・手順・既定値）はアプリと合わせる。速度記号の表・既定のテンポ・一度に読み取れるファイル数（`MAX_FILES`）は `scripts/pages/parts.mjs` が `index.html` から読む。画面・文言・操作を変えたら、該当する記事と画面写真（`render-guide-images.mjs`）も直す。
-  - 見本の楽譜は「歓喜の歌」（パブリックドメイン、`render-guide-images.mjs` で生成）。著作権のある曲・楽譜の画像は使わない。
+  - 記事の画面写真の楽譜は「歓喜の歌」（パブリックドメイン、`render-guide-images.mjs` で生成）。著作権のある曲・楽譜の画像は使わない。
 - 作業はブランチ → PR → Cloudflare のプレビュービルド確認 → squash マージ。
 - 本番サイト・Cloudflare 管理画面・外部 CDN にはこの環境から届かないことが多い。確かめられなかったことは「未確認」と書き、ユーザーに確認手順を伝える。
 - 動作確認は `npx wrangler dev`（`_headers` が効く）＋ Playwright の Chromium で、テスト用の楽譜画像の読み取り → 表示 → 再生 → カーソルの移動と、MusicXML（.musicxml・.mxl）の読み込みまで通す。テスト用のブラウザプロファイルは使い回さない（Tesseract.js や Cache Storage に古いデータが残ると結果が変わる）。
