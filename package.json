@@ -1,5 +1,5 @@
 {
-  "name": "notenamer",
+  "name": "sheetmusicfingerings",
   "private": true,
   "type": "module",
   "description": "Development tools only. The app itself has no build step and no npm dependencies.",

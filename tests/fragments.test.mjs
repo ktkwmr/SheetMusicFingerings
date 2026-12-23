@@ -1,4 +1,4 @@
-// Unit tests for public/notenamer/fragments.mjs (joining pages and groups of systems into one score).
+// Unit tests for public/sheetmusicfingerings/fragments.mjs (joining pages and groups of systems into one score).
 // Run: npm install && npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -7,8 +7,8 @@ import { JSDOM } from "jsdom";
 const { window } = new JSDOM("");
 globalThis.DOMParser = window.DOMParser;
 globalThis.XMLSerializer = window.XMLSerializer;
-const P = await import("../public/notenamer/fragments.mjs");
-const SM = await import("../public/notenamer/score-model.mjs");
+const P = await import("../public/sheetmusicfingerings/fragments.mjs");
+const SM = await import("../public/sheetmusicfingerings/score-model.mjs");
 
 // ---------- A small MusicXML writer for the test scores ----------
 // part: { name, staves (1 or 2), measures: [[note, …], …] }

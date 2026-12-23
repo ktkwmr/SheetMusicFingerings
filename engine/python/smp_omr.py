@@ -1,6 +1,6 @@
 """Runs homr (https://github.com/liebharc/homr) in the browser.
 
-Called from public/notenamer/omr-worker.mjs inside Pyodide. Takes the pixels of
+Called from public/sheetmusicfingerings/omr-worker.mjs inside Pyodide. Takes the pixels of
 one page and returns MusicXML (several, joined with FRAGMENT_MARK, when its systems have different
 numbers of staves). Compared with homr's command line (homr/main.py), this
 skips file output, the title OCR (rapidocr is not available in Pyodide), the model

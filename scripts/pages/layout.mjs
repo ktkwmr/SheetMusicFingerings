@@ -1,11 +1,11 @@
-// Shared HTML template for the guide and info pages (public/notenamer/<slug>/, ja/<slug>/, and ko/<slug>/).
+// Shared HTML template for the guide and info pages (public/sheetmusicfingerings/<slug>/ and ja/<slug>/).
 // Used by scripts/build-pages.mjs.
 
 export const ORIGIN = "https://ktkwmr.com";
 // Every page is written in these languages (English is the default and x-default)
-export const LANGS = ["en", "ja", "ko"];
-export const APP_PATH = { en: "/notenamer/", ja: "/notenamer/ja/", ko: "/notenamer/ko/" };
-export const PUBLISHED = "2026-10-21";
+export const LANGS = ["en", "ja"];
+export const APP_PATH = { en: "/sheetmusicfingerings/", ja: "/sheetmusicfingerings/ja/" };
+export const PUBLISHED = "2026-12-23";
 
 export const pagePath = (lang, slug) => APP_PATH[lang] + slug + "/";
 
@@ -29,7 +29,7 @@ const UI = {
     guides: "Guides",
     cta: "Hear your sheet music",
     ctaBody: "Take a photo of a score or open an image or PDF, and play it with a cursor that follows the staff. Free, no sign-up, and your music stays on your device.",
-    footer: "Note Namer · © 2026 ktkwmr",
+    footer: "Sheet Music Fingerings · © 2026 ktkwmr",
     source: "Source code on GitHub",
     cookies: "Cookie settings",
     feedback: "Feedback",
@@ -45,28 +45,12 @@ const UI = {
     guides: "ガイド",
     cta: "楽譜を音で確かめる",
     ctaBody: "楽譜の写真や画像・PDFを読み取って、五線譜の上をカーソルが進みながら再生します。無料・登録不要、楽譜は端末の外に出ません。",
-    footer: "Note Namer · © 2026 ktkwmr",
+    footer: "Sheet Music Fingerings · © 2026 ktkwmr",
     source: "GitHub のソースコード",
     cookies: "Cookie の設定",
     feedback: "ご意見・ご質問",
     home: "ktkwmr のほかのアプリ",
     homeUrl: "https://ktkwmr.com/ja/",
-  },
-  ko: {
-    locale: "ko_KR",
-    label: "한국어",
-    site: "사이트",
-    scrollHint: "표는 옆으로 스크롤할 수 있습니다 →",
-    openApp: "앱 열기",
-    guides: "가이드",
-    cta: "악보에 계이름 달기",
-    ctaBody: "악보 사진이나 이미지·PDF를 읽어 모든 음표 아래에 계이름을 적고, 커서가 오선 위를 따라가며 재생합니다. 무료, 회원 가입 없음, 악보는 기기 밖으로 나가지 않습니다.",
-    footer: "Note Namer · © 2026 ktkwmr",
-    source: "GitHub 소스 코드",
-    cookies: "쿠키 설정",
-    feedback: "의견·문의",
-    home: "ktkwmr의 다른 앱",
-    homeUrl: "https://ktkwmr.com/",
   },
 };
 
@@ -87,11 +71,9 @@ const CSS = `
       --mono: "Cascadia Mono", "Consolas", "DejaVu Sans Mono", "MS Gothic", monospace;
       --sans: "Segoe UI Variable Text", "Segoe UI", "Yu Gothic UI", "Meiryo UI", "Meiryo", system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
     }
-    /* Korean: Hangul fonts before the Japanese ones (Yu Gothic UI and Meiryo have no Hangul) */
-    :root:lang(ko) { --sans: "Segoe UI Variable Text", "Segoe UI", "Malgun Gothic", system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
-    /* Korean is not broken inside words */
-    :lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
     * { box-sizing: border-box; }
+    /* A long URL written in the text (this app's address) must not widen the page on a phone */
+    body { overflow-wrap: break-word; }
     html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.75; -webkit-font-smoothing: antialiased; }
     a { color: inherit; text-underline-offset: 3px; }
@@ -200,12 +182,6 @@ const CSS = `
       .site-head, .site-foot, .cta { display: none; }
     }`;
 
-const SHARED_NOTE = {
-  en: (app, path) => `Note Namer reads scores with the same engine and editor as ${path ? `<a href="${path}">${app}</a>` : app}, so this guide is the same for both apps.`,
-  ja: (app, path) => `Note Namer は ${path ? `<a href="${path}">${app}</a>` : app} と同じ読み取りエンジン・編集画面を使っているため、この記事は両方のアプリに共通です。`,
-  ko: (app, path) => `Note Namer는 ${path ? `<a href="${path}">${app}</a>` : app}와 같은 인식 엔진과 편집 화면을 쓰므로, 이 글은 두 앱에 공통입니다.`,
-};
-
 // pages: [{ slug, [lang]: { nav } }] in footer order
 export function renderPage({ lang, page, pages, infoPages = [], body, jsonLd }) {
   const ui = UI[lang];
@@ -213,10 +189,7 @@ export function renderPage({ lang, page, pages, infoPages = [], body, jsonLd }) 
   const others = LANGS.filter((l) => l !== lang);
   const url = ORIGIN + pagePath(lang, page.slug);
   const enUrl = ORIGIN + pagePath("en", page.slug);
-  const fullTitle = `${t.title} | Note Namer`;
-  // An article shared word for word with Sheet Music Player (same reading engine and editor): its canonical URL is the
-  // Sheet Music Player article, so search engines index one copy. Languages that app does not have keep their own URL.
-  const shared = page.sharedWith && page.sharedWith.paths[lang];
+  const fullTitle = `${t.title} | Sheet Music Fingerings`;
 
   const nav = pages
     .map((p) => {
@@ -232,25 +205,21 @@ export function renderPage({ lang, page, pages, infoPages = [], body, jsonLd }) 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#ffffff" />
-  <link rel="icon" type="image/svg+xml" href="/notenamer/icons/icon.svg" />
-  <link rel="apple-touch-icon" href="/notenamer/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/sheetmusicfingerings/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/sheetmusicfingerings/icons/apple-touch-icon.png" />
   <title>${escapeHtml(fullTitle)}</title>
   <meta name="description" content="${escapeHtml(t.description)}" />
-  <link rel="canonical" href="${shared ? ORIGIN + shared : url}" />${
-    page.sharedWith
-      ? ""
-      : `
+  <link rel="canonical" href="${url}" />
 ${LANGS.map((l) => `  <link rel="alternate" hreflang="${l}" href="${ORIGIN + pagePath(l, page.slug)}" />`).join("\n")}
-  <link rel="alternate" hreflang="x-default" href="${enUrl}" />`
-  }
+  <link rel="alternate" hreflang="x-default" href="${enUrl}" />
   <meta property="og:type" content="${page.info ? "website" : "article"}" />
-  <meta property="og:site_name" content="Note Namer" />
+  <meta property="og:site_name" content="Sheet Music Fingerings" />
   <meta property="og:title" content="${escapeHtml(t.title)}" />
   <meta property="og:description" content="${escapeHtml(t.description)}" />
   <meta property="og:locale" content="${ui.locale}" />
 ${others.map((l) => `  <meta property="og:locale:alternate" content="${UI[l].locale}" />`).join("\n")}
   <meta property="og:url" content="${url}" />
-  <meta property="og:image" content="${ORIGIN}/notenamer/og-image.png" />
+  <meta property="og:image" content="${ORIGIN}/sheetmusicfingerings/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -261,12 +230,12 @@ ${JSON.stringify(jsonLd, null, 2).replace(/</g, "\\u003c").replace(/^/gm, "  ")}
   </style>
   <!-- Usage analytics: Cloudflare Zaraz → Google Analytics 4, only after consent (see usage-events.js) -->
   <script src="/cdn-cgi/zaraz/i.js" referrerpolicy="origin"></script>
-  <script src="/notenamer/usage-events.js"></script>
+  <script src="/sheetmusicfingerings/usage-events.js"></script>
 </head>
 <body>
   <header class="site-head">
     <div class="inner">
-      <a class="brand" href="${APP_PATH[lang]}">${MARK}<span>Note Namer</span></a>
+      <a class="brand" href="${APP_PATH[lang]}">${MARK}<span>Sheet Music Fingerings</span></a>
       <nav class="head-links" aria-label="${ui.site}">
 ${others.map((l) => `        <a class="lang" href="${pagePath(l, page.slug)}" hreflang="${l}" lang="${l}">${UI[l].label}</a>`).join("\n")}
         <a class="btn" href="${APP_PATH[lang]}">${ui.openApp}</a>
@@ -276,7 +245,7 @@ ${others.map((l) => `        <a class="lang" href="${pagePath(l, page.slug)}" hr
   <main>
     <article>
       <h1>${escapeHtml(t.heading || t.title)}</h1>
-${page.sharedWith ? `      <p class="note">${SHARED_NOTE[lang](page.sharedWith.app, shared || "")}</p>\n` : ""}${body.trim()}
+${body.trim()}
     </article>
     <aside class="cta">
       <h2>${ui.cta}</h2>
@@ -296,8 +265,8 @@ ${nav}
         <span>${ui.footer}</span>
 ${infoPages.map((p) => `        <a href="${pagePath(lang, p.slug)}"${p.slug === page.slug ? ' aria-current="page"' : ""}>${escapeHtml(p[lang].nav)}</a>`).join("\n")}
         <a href="#" class="cookie-settings">${ui.cookies}</a>
-        <a href="https://github.com/ktkwmr/NoteNamer" rel="noopener">${ui.source}</a>
-        <a href="https://github.com/ktkwmr/NoteNamer/issues" rel="noopener">${ui.feedback}</a>
+        <a href="https://github.com/ktkwmr/SheetMusicFingerings" rel="noopener">${ui.source}</a>
+        <a href="https://github.com/ktkwmr/SheetMusicFingerings/issues" rel="noopener">${ui.feedback}</a>
         <a href="${ui.homeUrl}">${ui.home}</a>
       </p>
     </div>
