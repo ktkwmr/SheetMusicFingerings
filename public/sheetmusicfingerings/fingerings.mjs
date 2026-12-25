@@ -131,7 +131,7 @@ const kids = (e, name) => Array.from(e.children).filter((c) => c.localName === n
 export const SLOT_LINES = 4; // lyric lines under the name: the marker and the blanks
 // As wide as a diagram is at that height, so OSMD keeps the notes that far apart. It carries no number: the note
 // is found through the lyric, so there is no limit to the length of the score
-const MARK = "QQ";
+const MARK = "QQ", REST = "\u2007\u2007";
 
 // xml: the score with its names (addNoteNames). Of a chord only the highest note keeps its name and gets a diagram
 export function addSlots(xml) {
@@ -145,6 +145,14 @@ export function addSlots(xml) {
       kids(l, "text")[0].textContent = n ? "\u2007" : MARK;
       after.after(l); after = l;
     }
+  }
+  // A short rest between two notes has nothing under it, so the notes closed up over it (8th, rest, 8th under a 3):
+  // a blank word keeps room for it. drawFingerings takes the word out and centers the rest (centerRests)
+  for (const note of Array.from(doc.getElementsByTagName("note"))) {
+    if (!kids(note, "rest").length || !["eighth", "16th", "32nd"].includes((kids(note, "type")[0] || {}).textContent)) continue;
+    const l = doc.createElement("lyric"), text = doc.createElement("text");
+    l.setAttribute("number", "1"); text.textContent = REST; l.appendChild(text);
+    note.appendChild(l);
   }
   const out = new XMLSerializer().serializeToString(doc);
   return /^\s*<\?xml/.test(out) ? out : '<?xml version="1.0" encoding="UTF-8"?>\n' + out;
@@ -226,7 +234,29 @@ export function drawFingerings(osmd, chart, { color = "#111", label = null, outT
       drawn++; midis.push(n.midi); if (!f) out++;
     });
   }
+  centerRests(osmd);
   return { drawn: drawn, out: out, midis: midis, height: height };
+}
+// In a measure with little room OSMD sets a rest on top of the note after it: put it in the middle between its
+// neighbors when it touches one of them
+function centerRests(osmd) {
+  for (const list of osmd.GraphicSheet.MeasureList) for (const measure of list) {
+    if (!measure) continue;
+    const items = [];
+    for (const entry of measure.staffEntries) for (const ve of entry.graphicalVoiceEntries) {
+      const n = ve.notes[0], g = n && n.getSVGGElement && n.getSVGGElement();
+      if (!g || ve.parentVoiceEntry.IsGrace) continue;
+      const rest = n.sourceNote.isRest(), b = (rest ? g : g.querySelector(".vf-notehead") || g).getBBox();
+      if (b.width) items.push({ g: g, rest: rest, l: b.x, r: b.x + b.width });
+    }
+    for (let i = 1; i + 1 < items.length; i++) {
+      const it = items[i], before = items[i - 1], after = items[i + 1];
+      if (!it.rest || after.rest || (it.l > before.r + 1 && it.r < after.l - 1)) continue;
+      const by = (before.r + after.l) / 2 - (it.l + it.r) / 2;
+      it.g.setAttribute("transform", `translate(${by} 0)`);
+      it.l += by; it.r += by;
+    }
+  }
 }
 // The places nearest to xs (sorted) that are at least `gap` apart (least squares: notes that are too close form a
 // group, spread evenly around its middle)
