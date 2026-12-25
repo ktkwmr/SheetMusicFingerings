@@ -20,6 +20,16 @@
 - 4 小節目：3 連符の 8分 3 つをふつうの 8分と読み、`fixVoiceOverflow` が前の 8分休符を消す
 - 6・7 小節目：装飾音 2 つを 3 連符の 8分と読む。6 小節目は `fixPlainTriplets` が前後の 4分まで 3 連符にして合わせてしまう
 
-## Note Namer 側に出す案
-- 3 連符の直し 3 つ（`score-model.mjs`）と、装飾音に音名を付けない直し（`note-names.mjs`）。3 連符のほうは Sheet Music Player・Part Practice Player にも
-- `index.html` の `track("nn_nosound", …)` は `track()` が前置き `nn_` を足すので、`nn_nn_nosound` として送られている（`docs/analytics.md` の名前と違う）。このリポジトリでは `track("nosound", …)` に直した。
+## ほかのアプリにも入れる直し（公開が終わってから、まとめて）
+ユーザーの希望（2026-12-25）: ほかのアプリにも当てはまる不具合はここに書きためておき、**このアプリの公開が終わったら**、アプリごとに PR を出してまとめて入れる。公開前には出さない。
+
+| 直し | 直した場所（このリポジトリ） | Note Namer | Part Practice Player | Sheet Music Player・Harmonizer |
+|---|---|---|---|---|
+| 3 連符の最初の 8分をふつうの 8分と読んだときに直す（`plainLikeTriplets`） | `score-model.mjs` `fixPlainTriplets` | 必要 | 必要 | 要確認 |
+| 3 連符の括弧の区切りが違うときに付け直す（`dropWrongBrackets`） | `score-model.mjs` `addTupletBrackets` | 必要 | 必要 | 要確認 |
+| 楽譜を作り直すと「3」が全部消える（編集のあと。Part Practice Player はパート分割のあとも） | `score-model.mjs` `buildXml` の最後 | 必要 | 必要 | 要確認 |
+| 装飾音の音名が、すぐ後ろの音の場所に書かれる | `note-names.mjs` `addNoteNames` | 必要 | なし（音名がない） | 要確認 |
+| 計測イベントが `nn_nn_nosound` として送られる（`track()` が `nn_` を足すのに、名前にも `nn_` がある） | `index.html` `track("nosound", …)` | 必要 | なし（`track()` が前置きを足さない） | 要確認 |
+
+- 「必要」は、Note Namer `0c5c461`・Part Practice Player `de03f75` のコードを見て判断した（画面では未確認）。「要確認」はコードを見ていない。入れる前に、それぞれの最新の `main` で確かめる。
+- テスト（`tests/score-model.test.mjs`・`tests/note-names.test.mjs` に足した分）も一緒に移す。

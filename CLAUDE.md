@@ -4,7 +4,7 @@
 構成・開発・デプロイの詳細は README.md、仕様と作業手順は `docs/handoff.md`（引き継ぎ資料）を参照。
 
 ## 流用元
-- アプリ全体: ktkwmr/NoteNamer の main（コミット `0c5c461`）をファイルだけコピーして作った（git の履歴は引き継いでいない）。NoteNamer は ktkwmr/SheetMusicPlayer のコピー。読み取りエンジン・補正処理（`score-model.mjs`）・編集画面・再生は各アプリで維持する。どれかで直した不具合は、ほかにも移植する案を PR で出す。
+- アプリ全体: ktkwmr/NoteNamer の main（コミット `0c5c461`）をファイルだけコピーして作った（git の履歴は引き継いでいない）。NoteNamer は ktkwmr/SheetMusicPlayer のコピー。読み取りエンジン・補正処理（`score-model.mjs`）・編集画面・再生は各アプリで維持する。どれかで直した不具合は、ほかにも移植する。このアプリで見つけた分は `docs/todo.md` の「ほかのアプリにも入れる直し」に書きため、このアプリの公開が終わってから、まとめて PR を出す（公開前には出さない。ユーザーの希望）。
 - パート分割: ktkwmr/PartPracticePlayer の main（コミット `de03f75`）の `parts.mjs`・`tests/parts.test.mjs`・パート選択の画面を移植した。足したのは `splitParts` の `mode: "instrument"` と `extractPart` だけで、`mode` を省くと元と同じ結果になる（移植元のテストをそのまま通す）。
 - アプリ同士は依存させない。エンジンも URL で共用せず、アプリごとに持つ。
 - 内部の名前（`engine/python/smp_omr.py` など）は流用元のまま残している。
