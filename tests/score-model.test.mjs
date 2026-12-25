@@ -426,6 +426,32 @@ test("fixPlainTriplets takes the notes of a staff together when the reader split
   assert.doesNotMatch(out, /<voice>6<\/voice>/);
 });
 
+test("fixPlainTriplets makes the first 8th of a triplet read as a plain 8th a triplet 8th", () => {
+  // Recorder score, tenor, m. 6: (8th, rest, 8th)(8th x3) twice, the first 8th read as plain: 50 of 48
+  const t = (step) => tupNote(step, "eighth", 4, { tm: true });
+  const xml = tupScore(tupNote("B", "eighth", 6) + t("B").repeat(11) + bass);
+  const out = SM.fixPlainTriplets(xml), m = SM.parseScore(out);
+  assert.equal(m.measures[0].flagged, false);
+  assert.deepEqual(m.notes.filter((n) => n.track === 0).map((n) => n.start), Array.from({ length: 12 }, (_, i) => i * 8));
+  assert.equal((SM.addTupletBrackets(out).match(/<tuplet type="start"/g) || []).length, 4);
+});
+
+test("addTupletBrackets writes brackets again that do not hold a whole group", () => {
+  // Quarter-8th three times, bracketed as (quarter-8th-quarter)(8th-quarter-8th)
+  const q = (step, bracket) => tupNote(step, "quarter", 8, { tm: true, bracket }), e = (step, bracket) => tupNote(step, "eighth", 4, { tm: true, bracket });
+  const out = SM.addTupletBrackets(tupScore(tupNote("B", "quarter", 12) + q("D", "start") + e("C") + q("B", "stop") + e("A", "start") + q("G") + e("B", "stop") + bass));
+  const marks = [...new DOMParser().parseFromString(out, "application/xml").querySelectorAll("note")].slice(0, 7)
+    .map((n) => [...n.querySelectorAll("tuplet")].map((x) => x.getAttribute("type")).join());
+  assert.deepEqual(marks, ["", "start", "stop", "start", "stop", "start", "stop"]);
+  assert.equal(SM.addTupletBrackets(out), out);
+});
+
+test("buildXml writes the 3 of the triplets", () => {
+  const t = (step) => tupNote(step, "eighth", 4, { tm: true });
+  const xml = tupScore(t("C") + t("D") + t("E") + tupNote("F", "quarter", 12) + tupNote("G", "half", 24) + bass);
+  assert.equal((SM.buildXml(SM.parseScore(xml), xml).match(/<tuplet /g) || []).length, 2);
+});
+
 test("addTupletBrackets puts back the 3 of triplets written without it", () => {
   const t = (step, type, dur) => tupNote(step, type, dur, { tm: true });
   const xml = tupScore(
