@@ -674,23 +674,96 @@ function makeTriplet(doc, g) {
   }
   g.step = g.step * 2 / 3;
 }
+// The time signature of one staff read differently from the others: the reader (homr) works out the time of each
+// part on its own, and took the C of a staff full of triplets it had read as plain 8ths for 6/4. When all the other
+// parts (two or more) agree at that measure, the odd one gets their time signature. Only for what the reader wrote.
+export function fixPartTimes(xml) {
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  const parts = Array.from(doc.querySelectorAll("score-partwise > part")).map((p) => kids(p, "measure"));
+  if (parts.length < 3) return xml;
+  let changed = false;
+  const now = parts.map(() => "");
+  for (let i = 0; i < Math.max(...parts.map((p) => p.length)); i++) {
+    const own = parts.map((p) => (p[i] ? Array.from(p[i].querySelectorAll("attributes > time")).filter((t) => text(t, "beats") && text(t, "beat-type")) : []));
+    own.forEach((ts, p) => { if (ts.length) now[p] = text(ts[ts.length - 1], "beats") + "/" + text(ts[ts.length - 1], "beat-type"); });
+    own.forEach((ts, p) => {
+      const others = new Set(now.filter((_, k) => k !== p));
+      if (!ts.length || others.size !== 1 || others.has(now[p]) || others.has("")) return;
+      const [beats, type] = [...others][0].split("/");
+      for (const t of ts) {
+        kids(t, "beats")[0].textContent = beats; kids(t, "beat-type")[0].textContent = type;
+        t.removeAttribute("symbol");
+      }
+      now[p] = [...others][0];
+      changed = true;
+    });
+  }
+  return changed ? new XMLSerializer().serializeToString(doc) : xml;
+}
+// Whole triplets read as plain notes: on an iPhone the reader took all twelve notes of ⌊3⌋⌊3⌋⌊3⌋⌊3⌋ for plain 8ths
+// (6 beats in 4/4), and quarter-8th three times after a quarter for plain ones (5½ beats); the notes past the bar
+// line then ran into the next measure. Cuts a stream that is too long into plain notes and triplet groups (notes in
+// a row that add up to three of the shortest) so that it fills the measure exactly. Every group starts on a multiple
+// of its own length, as triplets are written on the beat, and every note read as a triplet note is in a group. Of
+// the ways to do that, the one with the fewest groups that start with the shorter note is taken, then the one with
+// the fewest groups of unequal notes (a quarter, three 8ths: the 8ths are the triplet), if only one is left. A measure a beat
+// or more too long (beat: its length) takes the first of them anyway: it is full of triplets with a note missing
+// (eleven 8ths), and left as it is, its last notes would push out those of the next measure.
+// Returns the plain notes to make triplet notes, or null.
+function wholeTriplets(stream, len, beat) {
+  const notes = stream.filter((g) => g.step), eq = (a, b) => Math.abs(a - b) < 1e-6;
+  // Tuplets of another kind: leave the measure alone
+  if (notes.some((g) => kids(g.els[0], "time-modification").length && !tripletOf(g))) return null;
+  const written = notes.map((g) => (tripletOf(g) ? g.step * 3 / 2 : g.step));
+  const rest = new Array(notes.length + 1).fill(0); // the shortest the notes from i on can be
+  for (let i = notes.length - 1; i >= 0; i--) rest[i] = rest[i + 1] + written[i] * 2 / 3;
+  let best = null, bestScore = Infinity, tie = false, tries = 0;
+  const go = (i, at, picked, score) => {
+    if (score > bestScore || at + rest[i] > len + 1e-6 || ++tries > 20000) return;
+    if (i === notes.length) {
+      if (!eq(at, len)) return;
+      if (score === bestScore) { tie = true; return; }
+      tie = false; best = picked; bestScore = score;
+      return;
+    }
+    for (let k = 2; k <= 3 && i + k <= notes.length; k++) {
+      const w = written.slice(i, i + k), sum = w.reduce((a, b) => a + b, 0), min = Math.min(...w), span = sum * 2 / 3;
+      if (!eq(sum, 3 * min) || !eq(at / span, Math.round(at / span))) continue;
+      go(i + k, at + span, [...picked, ...notes.slice(i, i + k).filter((g) => !tripletOf(g))], score + (w[0] < Math.max(...w) ? 100 : k === 2 ? 1 : 0));
+    }
+    if (!tripletOf(notes[i])) go(i + 1, at + written[i], picked, score);
+  };
+  go(0, 0, [], 0);
+  return best && best.length && (!tie || stream.reduce((s, g) => s + g.step, 0) - len >= beat - 1e-6) && tries <= 20000 ? best : null;
+}
 export function fixPlainTriplets(xml) {
   if (!/<time-modification>/.test(xml)) return xml;
   const doc = new DOMParser().parseFromString(xml, "application/xml");
   let changed = false;
   for (const part of Array.from(doc.querySelectorAll("score-partwise > part"))) {
     let divisions = 1, beats = 4, beatType = 4;
+    // A part without triplets can have divisions that a triplet note does not fit in
+    if (Array.from(part.querySelectorAll("attributes > divisions")).some((d) => +d.textContent % 6)) {
+      for (const d of part.querySelectorAll("attributes > divisions, duration")) d.textContent = String(+d.textContent * 6);
+    }
     for (const m of kids(part, "measure")) {
       for (const a of kids(m, "attributes")) {
         if (text(a, "divisions")) divisions = +text(a, "divisions");
         if (text(a, "time beats")) { beats = +text(a, "time beats"); beatType = +text(a, "time beat-type"); }
       }
-      if (m.querySelector("multiple-rest") || !m.querySelector("time-modification")) continue;
+      if (m.querySelector("multiple-rest")) continue;
       const len = beats * 4 / beatType * divisions;
       const { groups, tail } = measureGroups(m);
       const total = (vg) => vg.reduce((s, g) => s + g.step, 0);
       // Shorten the plain notes of a stream that is too long, if that makes it fit the measure exactly
-      const fit = (stream) => fitWith(stream, plainInTriplets(stream)) || fitWith(stream, plainLikeTriplets(stream));
+      const fit = (stream) => fitWith(stream, plainInTriplets(stream)) || fitWith(stream, plainLikeTriplets(stream)) || fitWhole(stream);
+      const fitWhole = (stream) => {
+        if (total(stream) - len < 1e-6) return false;
+        const plain = wholeTriplets(stream, len, divisions);
+        if (!plain) return false;
+        for (const g of plain) makeTriplet(doc, g);
+        return true;
+      };
       const fitWith = (stream, cands) => {
         const over = total(stream) - len;
         if (over < 1e-6) return false;

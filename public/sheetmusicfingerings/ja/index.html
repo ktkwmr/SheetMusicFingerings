@@ -2082,8 +2082,9 @@
           // Also: a measure of a voice the reader made too short (the notes after its last rest are moved to the end
           // of the measure), a time signature it saw where there is none (4/4 -> 16/16), and 1st / 2nd endings it
           // missed when the measure after :| starts like the :| measure (score-model.mjs)
+          // A time signature of one staff that differs from all the others is made the same.
           // A rest it wrote into a chord with notes is dropped: OSMD cannot draw it (score-model.mjs)
-          const xml = SM.addTupletBrackets(SM.slursToTies(SM.guessEndings(SM.fixRepeats(SM.fixShortRests(SM.fixSameLengthTimes(SM.fixLineStartOctaves(SM.fixStaffShift(SM.fixVoiceOverflow(SM.fixPlainTriplets(SM.fixStrayTuplets(SM.fixRestChords(SM.expandMultiRests(xmls.length > 1 ? P.mergeFragments(xmls) : xmls[0])))))))))))));
+          const xml = SM.addTupletBrackets(SM.slursToTies(SM.guessEndings(SM.fixRepeats(SM.fixShortRests(SM.fixSameLengthTimes(SM.fixLineStartOctaves(SM.fixStaffShift(SM.fixVoiceOverflow(SM.fixPlainTriplets(SM.fixStrayTuplets(SM.fixPartTimes(SM.fixRestChords(SM.expandMultiRests(xmls.length > 1 ? P.mergeFragments(xmls) : xmls[0]))))))))))))));
           showStatus(t("st.render"), {});
           const prev = state, now = Date.now();
           state = Object.assign({}, EMPTY, {

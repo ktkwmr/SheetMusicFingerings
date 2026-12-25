@@ -18,7 +18,7 @@
 
 ## 読み取りで残っている間違い（2026-12-25 の五重奏の画像、ソプラニーノの段）
 - 4 小節目：3 連符の 8分 3 つをふつうの 8分と読み、`fixVoiceOverflow` が前の 8分休符を消す
-- 6・7 小節目：装飾音 2 つを 3 連符の 8分と読む。6 小節目は `fixPlainTriplets` が前後の 4分まで 3 連符にして合わせてしまう
+- 6・7 小節目（画質が低いと 1〜3 小節目も）：装飾音 2 つを 3 連符の 8分と読む。6 小節目は `fixPlainTriplets` が前後の 4分まで 3 連符にして合わせてしまう
 
 ## 表示で残っていること
 - 幅 390px で「ファ♯」のような長い音名が続く小節では、音符の間隔が不ぞろいになり、3 連符の中の休符が音符に重なる（五重奏の画像のアルトの段の 1〜6 小節目）
@@ -31,6 +31,8 @@
 | 3 連符の最初の 8分をふつうの 8分と読んだときに直す（`plainLikeTriplets`） | `score-model.mjs` `fixPlainTriplets` | 必要 | 必要 | 要確認 |
 | 3 連符の括弧の区切りが違うときに付け直す（`dropWrongBrackets`） | `score-model.mjs` `addTupletBrackets` | 必要 | 必要 | 要確認 |
 | 楽譜を作り直すと「3」が全部消える（編集のあと。Part Practice Player はパート分割のあとも） | `score-model.mjs` `buildXml` の最後 | 必要 | 必要 | 要確認 |
+| 小節の 3 連符を全部ふつうの音符と読んだときに直す（`wholeTriplets`） | `score-model.mjs` `fixPlainTriplets` | 必要 | 必要 | 要確認 |
+| 1 つのパートだけ拍子を読み違えたときに、ほかのパートに合わせる（`fixPartTimes`） | `score-model.mjs`、`index.html` の直しの順番 | 必要 | 必要 | 要確認 |
 | 装飾音の音名が、すぐ後ろの音の場所に書かれる | `note-names.mjs` `addNoteNames` | 必要 | なし（音名がない） | 要確認 |
 | 計測イベントが `nn_nn_nosound` として送られる（`track()` が `nn_` を足すのに、名前にも `nn_` がある） | `index.html` `track("nosound", …)` | 必要 | なし（`track()` が前置きを足さない） | 要確認 |
 
