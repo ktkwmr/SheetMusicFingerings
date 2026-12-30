@@ -109,3 +109,25 @@ test("spread: at least the gap apart, moved as little as possible", () => {
   assert.deepEqual(FG.spread([0, 10, 100], 20), [-5, 15, 100]);
   assert.deepEqual(FG.spread([10, 10, 10], 20), [-10, 10, 30]);
 });
+
+test("fingeringsOf and withChoices: an alternate replaces the usual fingering of that note only", () => {
+  const sax = data.charts.sax, all = FG.fingeringsOf(sax, 70);
+  assert.deepEqual(all.map((f) => f.keys), [sax.notes[70].keys, ["L1", "bis"], ["L1", "R1"]]);
+  const c = FG.withChoices(sax, { 70: 2, 72: 9, 1: 1 });
+  assert.deepEqual(c.notes[70].keys, ["L1", "R1"]);
+  assert.deepEqual(c.notes[72], sax.notes[72]); // no such alternate
+  assert.equal(c.notes[1], undefined);
+  assert.deepEqual(sax.notes[70].keys, all[0].keys); // the data is not changed
+  const rec = data.charts["recorder-c-baroque"];
+  assert.deepEqual(FG.withChoices(rec, { 71: 1 }).notes[71].holes, { 0: "closed", 2: "closed", 3: "closed" });
+  assert.deepEqual(FG.fingeringsOf(rec, 40), []);
+});
+
+test("every alternate uses known holes and keys, and can be described and drawn", () => {
+  for (const chart of Object.values(data.charts)) for (const midi in chart.notes) for (const f of FG.fingeringsOf(chart, midi).slice(1)) {
+    if (chart.kind === "sax") assert.ok(f.keys.every((k) => FG.KEYS.includes(k)));
+    else assert.ok(Object.entries(f.holes).every(([h, v]) => FG.HOLES.includes(h) && FG.HOLE_STATES.includes(v)));
+    assert.ok(FG.describe(chart.kind, f, "ja"));
+    assert.equal(FG.picture(chart.kind, f, 190).querySelectorAll(".fingering").length, 1);
+  }
+});

@@ -1,4 +1,4 @@
-// The score with its note names on A4 pages, for printing, saving as images (PNG), and sharing.
+// The score with its note names and fingerings on A4 pages, for printing, saving as images (PNG), and sharing.
 //
 // The pages are drawn by a second, hidden OpenSheetMusicDisplay (OSMD) with pageFormat "A4_P",
 // separate from the one on screen (which is one long page that fits the window). Each page is
@@ -13,12 +13,15 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 export const PAGE_WIDTH = 794;
 export const PNG_SCALE = 2;
 const PAGE_ZOOM = 0.8;
+const MIN_DIAGRAM = 46; // px (12 mm on paper), as on the screen
 
-// xml: the score as shown (transposed, with names and title)
+// xml: the score as shown (transposed, with names, title, and the places for the diagrams: fingerings.mjs addSlots)
 // setRules(rules): the same engraving rules as the screen (names' size and spacing)
 // footer(page, count): the text under each page
+// draw(osmd, minHeight): puts the diagrams in their places after each osmd.render(), and returns the height of the
+//   smallest one (both in the units of the SVG, before the zoom)
 // Returns [{ svg: string, width, height }], one per page
-export async function renderPages({ xml, setRules, footer }) {
+export async function renderPages({ xml, setRules, footer, draw }) {
   const box = document.createElement("div");
   // Off screen, but laid out (OSMD measures text), at the width of an A4 page
   box.style.cssText = `position:absolute;left:-20000px;top:0;width:${PAGE_WIDTH}px;background:#fff`;
@@ -38,8 +41,20 @@ export async function renderPages({ xml, setRules, footer }) {
     R.MinimumDistanceBetweenSystems = 3;
     R.MinSkyBottomDistBetweenSystems = 3;
     R.PageTopMargin = 4; R.PageBottomMargin = 6;
-    osmd.zoom = PAGE_ZOOM;
-    osmd.render();
+    const render = function (zoom) {
+      osmd.zoom = zoom;
+      osmd.render();
+      return draw ? draw(osmd, MIN_DIAGRAM / zoom) * zoom : Infinity;
+    };
+    // As on the screen: with many short notes in a measure, a smaller staff leaves more room for the diagrams
+    let best = PAGE_ZOOM, last = best, height = render(best);
+    for (const f of [0.85, 0.72]) {
+      if (height >= MIN_DIAGRAM - 1) break;
+      last = PAGE_ZOOM * f;
+      const h = render(last);
+      if (h > height) { height = h; best = last; }
+    }
+    if (last !== best) render(best);
     const svgs = Array.from(box.querySelectorAll("svg"));
     return svgs.map(function (svg, i) {
       const size = svgSize(svg);
