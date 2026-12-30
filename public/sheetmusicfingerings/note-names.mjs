@@ -134,6 +134,9 @@ export function addNoteNames(xml, system) {
         }
       }
       for (const group of groups) {
+        // A grace note gets no name: it stands so close to its main note that the display writes both in one place
+        // (the main note had the name, and the fingering, of the grace note)
+        if (group.notes.some((n) => kid(n, "grace"))) continue;
         const named = group.notes
           .filter((n) => kid(n, "pitch") && !kid(n, "rest") && !onlyTiedFrom(n))
           .sort((a, b) => height(kid(b, "pitch")) - height(kid(a, "pitch")));

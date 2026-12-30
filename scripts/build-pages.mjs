@@ -3,7 +3,7 @@
 //   public/sheetmusicfingerings/<slug>/index.html     (English)
 //   public/sheetmusicfingerings/ja/<slug>/index.html  (Japanese)
 //   public/sheetmusicfingerings/sitemap.xml
-//   public/sheetmusicfingerings/sample/ode-to-joy.musicxml, ode-to-joy-ja.musicxml  (the sample the app shows when nothing is open, scripts/sample-score.mjs)
+//   public/sheetmusicfingerings/sample/twinkle.musicxml, twinkle-ja.musicxml  (the sample the app shows when nothing is open, scripts/sample-score.mjs)
 //
 // The sitemap is under /sheetmusicfingerings/ because the domain root belongs to the
 // ktkwmr-home Worker (ktkwmr/ktkwmr.com); it is listed in that robots.txt.
@@ -24,7 +24,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderPage, ORIGIN, APP_PATH, PUBLISHED, LANGS, pagePath } from "./pages/layout.mjs";
-import { sampleXml } from "./sample-score.mjs";
+import { twinkleXml } from "./sample-score.mjs";
 
 // Footer order
 const PAGES = ["guide", "faq"];
@@ -131,8 +131,11 @@ ${urlEntries}
 );
 
 // ---------- The sample score shown when nothing is open (English and Japanese title) ----------
-outputs.set(PUBLIC + "sheetmusicfingerings/sample/ode-to-joy.musicxml", sampleXml({ title: "Ode to Joy" }));
-outputs.set(PUBLIC + "sheetmusicfingerings/sample/ode-to-joy-ja.musicxml", sampleXml({ title: "歓喜の歌" }));
+outputs.set(PUBLIC + "sheetmusicfingerings/sample/twinkle.musicxml", twinkleXml({ title: "Twinkle, Twinkle, Little Star" }));
+outputs.set(PUBLIC + "sheetmusicfingerings/sample/twinkle-ja.musicxml", twinkleXml({ title: "きらきら星" }));
+
+// ---------- The fingerings the app loads: a copy of docs/fingerings.json, which is the one to correct ----------
+outputs.set(PUBLIC + "sheetmusicfingerings/fingerings.json", await readFile(new URL("../docs/fingerings.json", import.meta.url), "utf8"));
 
 // ---------- write ----------
 let stale = 0;

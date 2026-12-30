@@ -1,6 +1,9 @@
-// The sample score: "Ode to Joy" (Beethoven, public domain), 16 measures, melody + simple bass on two staves.
-// Used by render-guide-images.mjs (the pictures in the articles) and by build-pages.mjs, which writes
-// public/sheetmusicfingerings/sample/ode-to-joy*.musicxml which the app shows when no score is open.
+// Two public domain scores.
+// twinkleXml: "Twinkle, Twinkle, Little Star" (French folk song), one voice, F4–D5: every instrument of the app
+//   can play it, and it has an F, where the Baroque and German recorders differ. build-pages.mjs writes it to
+//   public/sheetmusicfingerings/sample/twinkle*.musicxml, which the app shows when no score is open.
+// sampleXml: "Ode to Joy" (Beethoven), 16 measures, melody + simple bass on two staves. Only for the pictures
+//   in the articles (render-guide-images.mjs).
 export const DIV = 24; // divisions per quarter note
 export const STEPS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 // Melody: pitch + octave, duration in quarters
@@ -48,3 +51,32 @@ ${measures}
 `;
 }
 
+
+const TWINKLE = [
+  "F4 1 F4 1 C5 1 C5 1", "D5 1 D5 1 C5 2", "B4 1 B4 1 A4 1 A4 1", "G4 1 G4 1 F4 2",
+  "C5 1 C5 1 B4 1 B4 1", "A4 1 A4 1 G4 2", "C5 1 C5 1 B4 1 B4 1", "A4 1 A4 1 G4 2",
+  "F4 1 F4 1 C5 1 C5 1", "D5 1 D5 1 C5 2", "B4 1 B4 1 A4 1 A4 1", "G4 1 G4 1 F4 2",
+];
+export function twinkleXml({ title = "Twinkle, Twinkle, Little Star" } = {}) {
+  const measures = TWINKLE.map((line, i) => {
+    const w = line.split(" ");
+    let notes = "";
+    // F major: every B is B flat
+    for (let k = 0; k < w.length; k += 2) notes += noteXml(w[k], +w[k + 1], 1, false).replace("<step>B</step>", "<step>B</step><alter>-1</alter>").replace("<staff>1</staff>", "");
+    const attrs = i === 0
+      ? `<attributes><divisions>${DIV}</divisions><key><fifths>-1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
+<direction placement="above"><direction-type><words font-weight="bold">Andante</words></direction-type><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>96</per-minute></metronome></direction-type><sound tempo="96"/></direction>`
+      : "";
+    const end = i === TWINKLE.length - 1 ? `<barline location="right"><bar-style>light-heavy</bar-style></barline>` : "";
+    return `<measure number="${i + 1}">${attrs}${notes}${end}</measure>`;
+  }).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+<work><work-title>${title}</work-title></work>
+<part-list><score-part id="P1"><part-name>Melody</part-name></score-part></part-list>
+<part id="P1">
+${measures}
+</part>
+</score-partwise>
+`;
+}

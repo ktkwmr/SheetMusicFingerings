@@ -58,9 +58,9 @@ ${shot("en", "app-names", "The score read from the photo, with a letter name und
 <p>When the reading is done, the score is drawn again with a name under every note:</p>
 <ul>
   <li>The sharps and flats of the <b>key signature</b> and of the <b>accidentals</b> are included: in G major every F is named F♯. See ${link("en", "sharps-and-flats", "sharps, flats, and key signatures")}.</li>
-  <li><b>Chords</b> get their names stacked, the highest note on top.</li>
+  <li>Of a <b>chord</b> only one note is shown: the top one, or the bottom one if you choose so above the score.</li>
   <li>A note <b>tied</b> from the one before gets no name (it is the same sound held on). Rests get no name.</li>
-  <li>In a piano score, both staves get names.</li>
+  <li>When the score has <b>several parts</b> (a piano score: right and left hand), choose the one you play. Only that part is shown and played.</li>
 </ul>
 <p>Above the score, <b>Note names</b> chooses the system. Pitch names, where C is always Do: ドレミ (katakana), C D E, Do Re Mi, 도레미, German (C D E … H), or До Ре Ми. Names in the key, where the first note of the key is Do: ドレミ or Do Re Mi with movable Do, Chinese numbered 1 2 3, or Indian Sa Re Ga. The app remembers your choice. For what each system means, see the ${link("en", "note-name-chart", "note name chart")}.</p>
 
@@ -159,9 +159,9 @@ ${shot("ja", "app-names", "写真から読み取った楽譜。すべての音�
 <p>読み取りが終わると、すべての音符の下に音名を書いた楽譜が表示されます。</p>
 <ul>
   <li><b>調号</b>と<b>臨時記号</b>の ♯・♭ を反映します。ト長調の楽譜なら、ファはすべて「ファ♯」です。${link("ja", "sharps-and-flats", "♯・♭と調号の読み方")}もご覧ください。</li>
-  <li><b>和音</b>は、高い音から順に縦に並べます。</li>
+  <li><b>和音</b>は 1 音だけ表示します。一番上の音か、一番下の音かを楽譜の上で選べます。</li>
   <li><b>タイ</b>でつながった後ろの音（同じ音をのばしているだけ）と休符には書きません。</li>
-  <li>ピアノの楽譜では、上下両方の五線に書きます。</li>
+  <li><b>パートが複数ある楽譜</b>（ピアノ譜の右手・左手など）では、吹くパートを選びます。選んだパートだけを表示・再生します。</li>
 </ul>
 <p>楽譜の上の<b>音名</b>で書き方を選べます。C がいつもドの音名（ドレミ（カタカナ）・C D E・Do Re Mi・도레미・ドイツ式・До Ре Ми）と、調の主音をドにする書き方（ドレミの移動ド・Do Re Mi の移動ド・数字譜・インドの Sa Re Ga）があります。選んだ書き方は次に開いたときも残っています。書き方の違いは${link("ja", "note-name-chart", "音名の対応表")}をご覧ください。</p>
 

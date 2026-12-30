@@ -204,3 +204,10 @@ test("movable names follow a key change in the middle of the piece", () => {
   // Fixed names do not change
   assert.equal(flat(NN.addNoteNames(x, "katakana")), "ド ソ   ソ ファ♯  ");
 });
+
+test("a grace note gets no name, its main note keeps its own", () => {
+  const note = (step, x = "", dur = "<duration>1</duration>") => `<note>${x}<pitch><step>${step}</step><octave>5</octave></pitch>${dur}<voice>1</voice></note>`;
+  const xml = `<score-partwise><part-list><score-part id="P1"><part-name/></score-part></part-list><part id="P1"><measure number="1">${note("B", "<grace/>", "")}${note("A")}</measure></part></score-partwise>`;
+  const notes = [...new DOMParser().parseFromString(NN.addNoteNames(xml, "en"), "application/xml").querySelectorAll("note")];
+  assert.deepEqual(notes.map((n) => (n.querySelector("lyric text") || {}).textContent || ""), ["", "A"]);
+});
