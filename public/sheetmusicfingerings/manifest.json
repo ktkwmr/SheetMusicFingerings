@@ -1,7 +1,7 @@
 {
   "name": "Sheet Music Fingerings",
   "short_name": "Fingerings",
-  "description": "Read sheet music from a photo, image, or PDF and get recorder and saxophone fingerings under the notes (in development). 楽譜の写真・画像・PDFを読み取り、音符の下にリコーダー・サックスの運指を付けるWebアプリ（開発中）",
+  "description": "Read sheet music from a photo, image, or PDF and get recorder and saxophone fingerings under the notes. 楽譜の写真・画像・PDFを読み取り、音符の下にリコーダー・サックスの運指を付けるWebアプリ",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

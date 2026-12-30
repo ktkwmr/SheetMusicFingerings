@@ -22,6 +22,20 @@ export const instrumentOf = (data, id) => data.instruments.find((x) => x.id === 
 // The fingering systems of an instrument ("baroque", "german" / "standard"); an unknown one gives the first
 export const systemOf = (inst, system) => (inst.charts[system] ? system : Object.keys(inst.charts)[0]);
 export const chartOf = (data, inst, system) => data.charts[inst.charts[systemOf(inst, system)]];
+// All the ways to play a note: the usual fingering first, then the alternates ([] when the note is out of range)
+export function fingeringsOf(chart, midi) {
+  const n = chart.notes[midi];
+  return n ? [n, ...(n.alternates || []).map((a) => (chart.kind === "sax" ? { keys: a } : { holes: a }))] : [];
+}
+// The chart with the player's choices, { MIDI number: which of fingeringsOf }
+export function withChoices(chart, choices) {
+  const notes = Object.assign({}, chart.notes);
+  for (const midi in choices || {}) {
+    const f = fingeringsOf(chart, midi)[choices[midi]];
+    if (f && f !== notes[midi]) notes[midi] = Object.assign({}, notes[midi], { holes: undefined, keys: undefined, bell: undefined }, f);
+  }
+  return Object.assign({}, chart, { notes: notes });
+}
 
 // ---------- The fingering in words (for screen readers, and anyone who cannot tell the picture) ----------
 const WORDS = {
@@ -124,6 +138,15 @@ export function diagram(kind, f, color = "#111", label = "", outText = []) {
     });
   } else (kind === "recorder" ? recorder : sax)(g, f, color);
   return g;
+}
+
+// One diagram as a picture of its own, height px high
+export function picture(kind, f, height, label = "") {
+  const [l, r] = EXTENT[kind], svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", `${l - 1} -1 ${r - l + 2} 102`);
+  svg.setAttribute("height", String(height)); svg.setAttribute("width", String(Math.round(height * (r - l + 2) / 102)));
+  svg.appendChild(diagram(kind, f, "#111", label));
+  return svg;
 }
 
 // ---------- Room for the diagrams (before osmd.load) ----------
@@ -230,6 +253,7 @@ export function drawFingerings(osmd, chart, { color = "#111", label = null, outT
       if (!f) g.setAttribute("data-out", "");
       g.setAttribute("transform", `translate(${n.x} ${top + shift}) scale(${scale})`);
       g.setAttribute("data-midi", String(n.midi));
+      if (n.name) g.setAttribute("data-name", n.name.textContent.trim());
       n.mark.replaceWith(g);
       drawn++; midis.push(n.midi); if (!f) out++;
     });
