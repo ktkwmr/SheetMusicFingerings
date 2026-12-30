@@ -403,16 +403,16 @@ export function splitParts(xml, opts = {}) {
         // four voice parts
         tracks.forEach((tr) => {
           const { upper, lower } = splitStaff(notesOf(tr.i), model.measures), clefs = { 1: part.clefs[tr.staff] || (tr.staff === 1 ? { sign: "G", line: 2 } : { sign: "F", line: 4 }) };
-          out.push({ tracks: [{ notes: upper }], clefs, role: "voice", voicePos: "upper", hymn: tr.staff, srcName: "", mean: mean(upper) });
-          out.push({ tracks: [{ notes: lower }], clefs, role: "voice", voicePos: "lower", hymn: tr.staff, srcName: "", mean: mean(lower) });
+          out.push({ from: part, tracks: [{ notes: upper }], clefs, role: "voice", voicePos: "upper", hymn: tr.staff, srcName: "", mean: mean(upper) });
+          out.push({ from: part, tracks: [{ notes: lower }], clefs, role: "voice", voicePos: "lower", hymn: tr.staff, srcName: "", mean: mean(lower) });
         });
       } else if (singles === 0 && model.parts.length === 1) {
         // Piano music: one part per hand
-        tracks.forEach((tr, k) => out.push({ tracks: [{ notes: notesOf(tr.i) }], clefs: { 1: part.clefs[tr.staff] || (tr.staff === 1 ? { sign: "G", line: 2 } : { sign: "F", line: 4 }) }, role: "instrument", hand: k === 0 ? "rh" : k === 1 ? "lh" : null, srcName: srcNames[p], mean: mean(notesOf(tr.i)) }));
+        tracks.forEach((tr, k) => out.push({ from: part, tracks: [{ notes: notesOf(tr.i) }], clefs: { 1: part.clefs[tr.staff] || (tr.staff === 1 ? { sign: "G", line: 2 } : { sign: "F", line: 4 }) }, role: "instrument", hand: k === 0 ? "rh" : k === 1 ? "lh" : null, srcName: srcNames[p], mean: mean(notesOf(tr.i)) }));
       } else if (instrument) {
-        tracks.forEach((tr, k) => out.push({ tracks: [{ notes: notesOf(tr.i) }], clefs: { 1: part.clefs[tr.staff] || (tr.staff === 1 ? { sign: "G", line: 2 } : { sign: "F", line: 4 }) }, role: "instrument", hand: k === 0 ? "rh" : k === 1 ? "lh" : null, srcName: srcNames[p], mean: mean(notesOf(tr.i)) }));
+        tracks.forEach((tr, k) => out.push({ from: part, tracks: [{ notes: notesOf(tr.i) }], clefs: { 1: part.clefs[tr.staff] || (tr.staff === 1 ? { sign: "G", line: 2 } : { sign: "F", line: 4 }) }, role: "instrument", hand: k === 0 ? "rh" : k === 1 ? "lh" : null, srcName: srcNames[p], mean: mean(notesOf(tr.i)) }));
       } else {
-        out.push({ whole: p, tracks: tracks.map((tr) => ({ notes: notesOf(tr.i) })), clefs: part.clefs, staves: tracks.length, role: singles > 0 && !kind.single && !kind.pair ? "accompaniment" : kind.other ? "instrument" : "voice", srcName: srcNames[p], mean: mean(all) });
+        out.push({ from: part, whole: p, tracks: tracks.map((tr) => ({ notes: notesOf(tr.i) })), clefs: part.clefs, staves: tracks.length, role: singles > 0 && !kind.single && !kind.pair ? "accompaniment" : kind.other ? "instrument" : "voice", srcName: srcNames[p], mean: mean(all) });
       }
       return;
     }
@@ -428,11 +428,13 @@ export function splitParts(xml, opts = {}) {
       const split = two && (kind.pair || (singleStaves < 4 && (two.written || (two.chordy && singleStaves + (grand.some(Boolean) ? 1 : 0) >= 2))));
       if (split) {
         const { upper, lower } = splitStaff(ns, model.measures);
-        out.push({ tracks: [{ notes: upper }], clefs, role, voicePos: "upper", staffKey: tr.i, pair: kind.pair, srcName, mean: mean(upper) });
-        out.push({ tracks: [{ notes: lower }], clefs, role, voicePos: "lower", staffKey: tr.i, pair: kind.pair, srcName, mean: mean(lower) });
-      } else out.push({ whole: tracks.length === 1 ? p : null, tracks: [{ notes: ns }], clefs, role, srcName, mean: mean(ns), staffKey: tr.i, single: kind.single });
+        out.push({ from: part, tracks: [{ notes: upper }], clefs, role, voicePos: "upper", staffKey: tr.i, pair: kind.pair, srcName, mean: mean(upper) });
+        out.push({ from: part, tracks: [{ notes: lower }], clefs, role, voicePos: "lower", staffKey: tr.i, pair: kind.pair, srcName, mean: mean(lower) });
+      } else out.push({ from: part, whole: tracks.length === 1 ? p : null, tracks: [{ notes: ns }], clefs, role, srcName, mean: mean(ns), staffKey: tr.i, single: kind.single });
     });
   });
+  // The part each came from: a transposing instrument stays one (score-model.mjs keeps <transpose>)
+  out.forEach((o) => { o.transpose = o.from.transpose || null; });
 
   // Names
   if (instrument) nameForInstrument(out, lang, fromOmr);
@@ -510,7 +512,7 @@ export function splitParts(xml, opts = {}) {
   const newModel = { measures: model.measures, parts: [], tracks: [], notes: [] };
   out.forEach((o, pi) => {
     const staves = o.tracks.length;
-    newModel.parts.push({ id: "P" + (pi + 1), staves, clefs: staves > 1 ? o.clefs : { 1: o.clefs[1] } });
+    newModel.parts.push({ id: "P" + (pi + 1), staves, clefs: staves > 1 ? o.clefs : { 1: o.clefs[1] }, transpose: o.transpose });
     o.tracks.forEach((tr, s) => {
       const t = newModel.tracks.length;
       newModel.tracks.push({ part: pi, staff: s + 1 });
