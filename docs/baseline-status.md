@@ -128,7 +128,7 @@ ktkwmr/NoteNamer（コミット `0c5c461`）からコピーして作ったので
 | 9-11 | ダイアログのフォーカス | ✅ | |
 | 9-12 | ステータスバーのにじみ | ⚠️ | PC・タブレットはヘッダーを sticky に。スマホ（幅 900px 以下・高さ 520px 以下）は楽譜を広く見せるためヘッダーをスクロールさせ、代わりに `body::before`（高さ `env(safe-area-inset-top)`、不透明、sticky）を上端に置き、その下に再生・停止の行だけを sticky にしている。iPhone 実機での効果は未確認 |
 | 9-15 | 再生コントロール | ✅ | ▶／❚❚ をアイコンだけで切り替え、■ で止めて最初に戻る。Space・Home |
-| 9-18 | 関連アプリへのリンク | ⚠️ | NoteFlash と Sheet Music Player の 2 つ。`related-apps.json` への追加と、このアプリへのリンク元はまだ（`docs/todo.md`） |
+| 9-18 | 関連アプリへのリンク | ✅ | メイン機能の下の `<nav class="related">` に 3 つ。つながりの強い Note Flash・Sheet Music Player（定義は webapp-baseline の `related-apps.json`、`node scripts/related-apps.mjs` で写す）と、`/more-apps.js`（ktkwmr/ktkwmr.com）がランダムに選ぶほかのアプリ（2026-12-30） |
 
 ## 10〜15
 
