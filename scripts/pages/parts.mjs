@@ -26,13 +26,20 @@ export const BPM_RANGE = (() => {
 
 // ---------- Pictures (made by scripts/render-guide-images.mjs) ----------
 const IMG = "/sheetmusicfingerings/guide/img/";
-const SIZES = { app: [1280, 800], menu: [600, 450] };
+// The size of a picture, from the header of the WebP file
+function sizeOf(file) {
+  const b = readFileSync(new URL("../../public" + IMG + file, import.meta.url));
+  const kind = b.toString("latin1", 12, 16);
+  if (kind === "VP8X") return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+  if (kind !== "VP8 ") throw new Error(file + ": not a lossy WebP file");
+  return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+}
 
 // A screenshot of the app; name without the language, e.g. "app-start"
 export function shot(lang, name, alt, caption) {
   const file = `${IMG}${name}-${lang}.webp`;
-  const [w, h] = name === "app-menu" ? SIZES.menu : SIZES.app;
-  return `<figure class="shot">
+  const [w, h] = sizeOf(`${name}-${lang}.webp`);
+  return `<figure class="shot${name === "app-detail" ? " phone" : ""}">
   <a href="${file}"><img src="${file}" width="${w}" height="${h}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async"></a>
   <figcaption>${caption}</figcaption>
 </figure>`;

@@ -6,7 +6,7 @@ const HOMR = "https://github.com/liebharc/homr";
 export default {
   slug: "about",
   schemaType: "AboutPage",
-  modified: "2026-12-23",
+  modified: "2026-12-30",
   en: {
     title: "About This Site",
     heading: "About this site",
@@ -19,7 +19,7 @@ export default {
       <tr><th scope="row">Site name</th><td>Sheet Music Fingerings</td></tr>
       <tr><th scope="row">URL</th><td><a href="/sheetmusicfingerings/">https://ktkwmr.com/sheetmusicfingerings/</a></td></tr>
       <tr><th scope="row">Operator</th><td>ktkwmr (individual developer)</td></tr>
-      <tr><th scope="row">What we offer</th><td>A free web app that reads sheet music from a photo, image, or PDF and writes the note name (C D E, Do Re Mi, ドレミ, 도레미) under every note, for printing and sharing</td></tr>
+      <tr><th scope="row">What we offer</th><td>A free web app that reads sheet music from a photo, image, or PDF and puts the recorder or saxophone fingering and the note name under every note, for playing, printing, and sharing</td></tr>
       <tr><th scope="row">Contact</th><td><a href="mailto:ktkwmrdev@gmail.com">ktkwmrdev@gmail.com</a> / <a href="${ISSUES}" rel="noopener">GitHub Issues</a></td></tr>
     </tbody>
   </table>
@@ -31,7 +31,7 @@ export default {
 
 <h2 id="disclaimer">Disclaimer</h2>
 <ul>
-  <li>The app reads sheet music automatically. We do not guarantee that the notes, rhythms, tempo, or anything else it reads, or the information on this site, are correct or complete. Check the result before you rely on it.</li>
+  <li>The app reads sheet music automatically. We do not guarantee that the notes, rhythms, tempo, or fingerings it shows, or the information on this site, are correct or complete. Check the result before you rely on it.</li>
   <li>Use only sheet music you are allowed to use. The app does not send it anywhere, but you are responsible for how you use the results (for example the saved MusicXML).</li>
   <li>We are not responsible for any loss or damage resulting from the use of this site.</li>
   <li>Links to other websites are provided for convenience. We are not responsible for their content.</li>
@@ -61,7 +61,7 @@ export default {
       <tr><th scope="row">サイト名</th><td>Sheet Music Fingerings</td></tr>
       <tr><th scope="row">URL</th><td><a href="/sheetmusicfingerings/ja/">https://ktkwmr.com/sheetmusicfingerings/ja/</a></td></tr>
       <tr><th scope="row">運営者</th><td>ktkwmr（個人開発者）</td></tr>
-      <tr><th scope="row">内容</th><td>楽譜の写真・画像・PDFを読み取って、すべての音符の下に音名（ドレミ・C D E・도레미など）を書き、印刷・共有できる無料の Web アプリ</td></tr>
+      <tr><th scope="row">内容</th><td>楽譜の写真・画像・PDFを読み取って、すべての音符の下にリコーダー・サックスの運指図と音名を付け、再生・印刷・共有できる無料の Web アプリ</td></tr>
       <tr><th scope="row">お問い合わせ</th><td><a href="mailto:ktkwmrdev@gmail.com">ktkwmrdev@gmail.com</a> / <a href="${ISSUES}" rel="noopener">GitHub の Issues</a></td></tr>
     </tbody>
   </table>
@@ -73,7 +73,7 @@ export default {
 
 <h2 id="disclaimer">免責事項</h2>
 <ul>
-  <li>アプリは楽譜を自動で読み取ります。読み取った音符・リズム・テンポなどや、本サイトの情報が正確・完全であることを保証するものではありません。結果は確かめてからお使いください。</li>
+  <li>アプリは楽譜を自動で読み取ります。読み取った音符・リズム・テンポ、表示する運指や、本サイトの情報が正確・完全であることを保証するものではありません。結果は確かめてからお使いください。</li>
   <li>楽譜は、使用が認められているものだけをお使いください。アプリが楽譜をどこかに送ることはありませんが、読み取り結果（保存した MusicXML など）の利用についてはご自身の責任となります。</li>
   <li>本サイトの利用によって生じた損害について、運営者は責任を負いません。</li>
   <li>本サイトからリンクしている外部サイトの内容について、運営者は責任を負いません。</li>

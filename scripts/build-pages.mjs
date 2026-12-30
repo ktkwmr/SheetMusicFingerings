@@ -27,7 +27,7 @@ import { renderPage, ORIGIN, APP_PATH, PUBLISHED, LANGS, pagePath } from "./page
 import { twinkleXml } from "./sample-score.mjs";
 
 // Footer order
-const PAGES = ["guide", "faq"];
+const PAGES = ["guide", "soprano-recorder-fingering-chart", "alto-recorder-fingering-chart", "saxophone-fingering-chart", "transposing-for-saxophone", "faq"];
 // Site information (operator and privacy policy)
 const INFO_PAGES = ["about", "privacy"];
 

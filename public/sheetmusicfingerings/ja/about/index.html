@@ -32,7 +32,7 @@
     "description": "Sheet Music Fingerings の運営者情報。運営者、お問い合わせ先、免責事項、著作権について。",
     "url": "https://ktkwmr.com/sheetmusicfingerings/ja/about/",
     "inLanguage": "ja",
-    "dateModified": "2026-12-23",
+    "dateModified": "2026-12-30",
     "isPartOf": {
       "@type": "WebSite",
       "name": "Sheet Music Fingerings",
@@ -153,6 +153,8 @@
       table.stack tr { padding: 10px 12px; border-bottom: 1px solid var(--line); }
       table.stack tr:last-child { border-bottom: 0; }
       table.stack th, table.stack td { padding: 2px 0; border: 0; text-align: left; white-space: normal; position: static; background: none; }
+      table.stack tbody th { white-space: normal; }
+      table.stack.text tbody th { white-space: normal; }
       table.stack td:empty { display: none; }
       table.stack td[data-label]::before { content: attr(data-label) " "; color: var(--subtle); font-family: var(--sans); }
       main { padding-top: 28px; }
@@ -188,7 +190,7 @@
       <tr><th scope="row">サイト名</th><td>Sheet Music Fingerings</td></tr>
       <tr><th scope="row">URL</th><td><a href="/sheetmusicfingerings/ja/">https://ktkwmr.com/sheetmusicfingerings/ja/</a></td></tr>
       <tr><th scope="row">運営者</th><td>ktkwmr（個人開発者）</td></tr>
-      <tr><th scope="row">内容</th><td>楽譜の写真・画像・PDFを読み取って、すべての音符の下に音名（ドレミ・C D E・도레미など）を書き、印刷・共有できる無料の Web アプリ</td></tr>
+      <tr><th scope="row">内容</th><td>楽譜の写真・画像・PDFを読み取って、すべての音符の下にリコーダー・サックスの運指図と音名を付け、再生・印刷・共有できる無料の Web アプリ</td></tr>
       <tr><th scope="row">お問い合わせ</th><td><a href="mailto:ktkwmrdev@gmail.com">ktkwmrdev@gmail.com</a> / <a href="https://github.com/ktkwmr/SheetMusicFingerings/issues" rel="noopener">GitHub の Issues</a></td></tr>
     </tbody>
   </table>
@@ -200,7 +202,7 @@
 
 <h2 id="disclaimer">免責事項</h2>
 <ul>
-  <li>アプリは楽譜を自動で読み取ります。読み取った音符・リズム・テンポなどや、本サイトの情報が正確・完全であることを保証するものではありません。結果は確かめてからお使いください。</li>
+  <li>アプリは楽譜を自動で読み取ります。読み取った音符・リズム・テンポ、表示する運指や、本サイトの情報が正確・完全であることを保証するものではありません。結果は確かめてからお使いください。</li>
   <li>楽譜は、使用が認められているものだけをお使いください。アプリが楽譜をどこかに送ることはありませんが、読み取り結果（保存した MusicXML など）の利用についてはご自身の責任となります。</li>
   <li>本サイトの利用によって生じた損害について、運営者は責任を負いません。</li>
   <li>本サイトからリンクしている外部サイトの内容について、運営者は責任を負いません。</li>
@@ -218,8 +220,8 @@
 <p>本サイトでの情報の取り扱いについては<a href="../privacy/">プライバシーポリシー</a>をご覧ください。</p>
     </article>
     <aside class="cta">
-      <h2>楽譜を音で確かめる</h2>
-      <p>楽譜の写真や画像・PDFを読み取って、五線譜の上をカーソルが進みながら再生します。無料・登録不要、楽譜は端末の外に出ません。</p>
+      <h2>自分の楽譜に運指を付ける</h2>
+      <p>楽譜の写真や画像・PDFを読み取って、すべての音符の下にリコーダー・サックスの運指図を付けます。無料・登録不要、楽譜は端末の外に出ません。</p>
       <a class="btn" href="/sheetmusicfingerings/ja/">アプリを開く</a>
     </aside>
   </main>
@@ -229,6 +231,10 @@
         <h2 id="guides-title">ガイド</h2>
         <ul>
           <li><a href="/sheetmusicfingerings/ja/guide/">使い方ガイド</a></li>
+          <li><a href="/sheetmusicfingerings/ja/soprano-recorder-fingering-chart/">ソプラノリコーダーの運指表</a></li>
+          <li><a href="/sheetmusicfingerings/ja/alto-recorder-fingering-chart/">アルトリコーダーの運指表</a></li>
+          <li><a href="/sheetmusicfingerings/ja/saxophone-fingering-chart/">サックスの運指表</a></li>
+          <li><a href="/sheetmusicfingerings/ja/transposing-for-saxophone/">サックス用に移調する方法</a></li>
           <li><a href="/sheetmusicfingerings/ja/faq/">よくある質問</a></li>
         </ul>
       </nav>

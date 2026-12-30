@@ -32,7 +32,7 @@
     "description": "Operator information for Sheet Music Fingerings: who runs the site, how to contact us, disclaimer, and copyright.",
     "url": "https://ktkwmr.com/sheetmusicfingerings/about/",
     "inLanguage": "en",
-    "dateModified": "2026-12-23",
+    "dateModified": "2026-12-30",
     "isPartOf": {
       "@type": "WebSite",
       "name": "Sheet Music Fingerings",
@@ -153,6 +153,8 @@
       table.stack tr { padding: 10px 12px; border-bottom: 1px solid var(--line); }
       table.stack tr:last-child { border-bottom: 0; }
       table.stack th, table.stack td { padding: 2px 0; border: 0; text-align: left; white-space: normal; position: static; background: none; }
+      table.stack tbody th { white-space: normal; }
+      table.stack.text tbody th { white-space: normal; }
       table.stack td:empty { display: none; }
       table.stack td[data-label]::before { content: attr(data-label) " "; color: var(--subtle); font-family: var(--sans); }
       main { padding-top: 28px; }
@@ -188,7 +190,7 @@
       <tr><th scope="row">Site name</th><td>Sheet Music Fingerings</td></tr>
       <tr><th scope="row">URL</th><td><a href="/sheetmusicfingerings/">https://ktkwmr.com/sheetmusicfingerings/</a></td></tr>
       <tr><th scope="row">Operator</th><td>ktkwmr (individual developer)</td></tr>
-      <tr><th scope="row">What we offer</th><td>A free web app that reads sheet music from a photo, image, or PDF and writes the note name (C D E, Do Re Mi, ドレミ, 도레미) under every note, for printing and sharing</td></tr>
+      <tr><th scope="row">What we offer</th><td>A free web app that reads sheet music from a photo, image, or PDF and puts the recorder or saxophone fingering and the note name under every note, for playing, printing, and sharing</td></tr>
       <tr><th scope="row">Contact</th><td><a href="mailto:ktkwmrdev@gmail.com">ktkwmrdev@gmail.com</a> / <a href="https://github.com/ktkwmr/SheetMusicFingerings/issues" rel="noopener">GitHub Issues</a></td></tr>
     </tbody>
   </table>
@@ -200,7 +202,7 @@
 
 <h2 id="disclaimer">Disclaimer</h2>
 <ul>
-  <li>The app reads sheet music automatically. We do not guarantee that the notes, rhythms, tempo, or anything else it reads, or the information on this site, are correct or complete. Check the result before you rely on it.</li>
+  <li>The app reads sheet music automatically. We do not guarantee that the notes, rhythms, tempo, or fingerings it shows, or the information on this site, are correct or complete. Check the result before you rely on it.</li>
   <li>Use only sheet music you are allowed to use. The app does not send it anywhere, but you are responsible for how you use the results (for example the saved MusicXML).</li>
   <li>We are not responsible for any loss or damage resulting from the use of this site.</li>
   <li>Links to other websites are provided for convenience. We are not responsible for their content.</li>
@@ -218,8 +220,8 @@
 <p>How this site handles information is described in the <a href="../privacy/">privacy policy</a>.</p>
     </article>
     <aside class="cta">
-      <h2>Hear your sheet music</h2>
-      <p>Take a photo of a score or open an image or PDF, and play it with a cursor that follows the staff. Free, no sign-up, and your music stays on your device.</p>
+      <h2>Get the fingerings for your own music</h2>
+      <p>Take a photo of a score or open an image or PDF, and every note gets its recorder or saxophone fingering. Free, no sign-up, and your music stays on your device.</p>
       <a class="btn" href="/sheetmusicfingerings/">Open the app</a>
     </aside>
   </main>
@@ -229,6 +231,10 @@
         <h2 id="guides-title">Guides</h2>
         <ul>
           <li><a href="/sheetmusicfingerings/guide/">How to use Sheet Music Fingerings</a></li>
+          <li><a href="/sheetmusicfingerings/soprano-recorder-fingering-chart/">Soprano recorder fingering chart</a></li>
+          <li><a href="/sheetmusicfingerings/alto-recorder-fingering-chart/">Alto recorder fingering chart</a></li>
+          <li><a href="/sheetmusicfingerings/saxophone-fingering-chart/">Saxophone fingering chart</a></li>
+          <li><a href="/sheetmusicfingerings/transposing-for-saxophone/">Transposing music for saxophone</a></li>
           <li><a href="/sheetmusicfingerings/faq/">FAQ</a></li>
         </ul>
       </nav>

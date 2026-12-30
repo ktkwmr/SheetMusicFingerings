@@ -91,9 +91,9 @@
 - 外部ホストを足したら `public/_headers` の CSP と、プライバシーの説明（`scripts/pages/privacy.mjs`、アプリ内の `privacy.body`、README）を同じ PR で直す。
 - トップページ（https://ktkwmr.com/）のアプリ一覧に、このアプリの名前・説明・特徴を載せる（`ktkwmr/ktkwmr.com` の `scripts/pages/home.mjs` の `APPS`。アイコンは `ICON`。`public/robots.txt` の `Sitemap:` 行も）。ガイド記事を追加・改名・削除したとき、アプリ名・説明・アイコンを変えたときは、`ktkwmr/ktkwmr.com` に `home.mjs` を直す PR を別に出す（ベースライン §2-16）。
 - アプリの下のフッター（`index.html` の `foot.guides`、英日）に記事の一覧を手で書いている（このアプリはアプリの下の説明に記事の一覧がないため。ベースライン §9-14）。記事を追加・改名・削除したら、ここも直す。
-- 記事（ガイド）はいま `guide`・`faq` の 2 本・英日（`scripts/pages/`）。運指表などの記事は PR 6 で作る（`docs/handoff.md`「記事と広告」。「音ごとに 1 ページ」の大量生成はしない）。`photo-tips`・`fix-errors` は Sheet Music Player、音名の記事は Note Namer のものへリンクし、複製しない（`parts.mjs` の `OTHER_APPS`。ドメイン内の似たページは AdSense の「有用性の低いコンテンツ」の一因になる）。記事には広告を入れない。記事の追加・変更は PR のプレビューで人間が内容を確認してからマージする（`docs/article-review.md`）。
+- 記事（ガイド）は `guide`・運指表 3 本（`soprano-recorder-`・`alto-recorder-`・`saxophone-fingering-chart`）・`transposing-for-saxophone`・`faq` の 6 本・英日（`scripts/pages/`）。「音ごとに 1 ページ」の大量生成はしない（`docs/handoff.md`「記事と広告」）。運指表の図・説明・表は `scripts/pages/charts.mjs` が `docs/fingerings.json` とアプリの `fingerings.mjs` から作り、音ごとに `#fs4` のような id を付ける。本文に書いた運指の前提は `must()` で確かめ、データと合わないとビルドが止まる（止まったら本文も直す）。スマホで横スクロールになる表は作らない。`photo-tips`・`fix-errors` は Sheet Music Player、音名の記事は Note Namer のものへリンクし、複製しない（`parts.mjs` の `OTHER_APPS`。ドメイン内の似たページは AdSense の「有用性の低いコンテンツ」の一因になる）。記事には広告を入れない。記事の追加・変更は PR のプレビューで人間が内容を確認してからマージする（`docs/article-review.md`）。
   - 記事の説明（ボタン名・手順・既定値）はアプリと合わせる。速度記号の表・既定のテンポ・一度に読み取れるファイル数（`MAX_FILES`）は `scripts/pages/parts.mjs` が `index.html` から読む。画面・文言・操作を変えたら、該当する記事と画面写真（`render-guide-images.mjs`）も直す。
-  - 記事の画面写真の楽譜は「歓喜の歌」（パブリックドメイン、`render-guide-images.mjs` で生成）。著作権のある曲・楽譜の画像は使わない。
+  - 記事の画面写真の楽譜は「きらきら星」（パート選択の写真だけ「歓喜の歌」。どちらもパブリックドメイン、`render-guide-images.mjs` で生成。2 言語を `--lang en`・`--lang ja` で同時に撮れる）。共有用の画像（OG）の運指図も `render-og-image.mjs` がデータから描くので、運指を直したら撮り直す。著作権のある曲・楽譜の画像は使わない。
 - 作業はブランチ → PR → Cloudflare のプレビュービルド確認 → squash マージ。
 - 本番サイト・Cloudflare 管理画面・外部 CDN にはこの環境から届かないことが多い。確かめられなかったことは「未確認」と書き、ユーザーに確認手順を伝える。
 - 動作確認は `npx wrangler dev`（`_headers` が効く）＋ Playwright の Chromium で、テスト用の楽譜画像の読み取り → 表示 → 再生 → カーソルの移動と、MusicXML（.musicxml・.mxl）の読み込みまで通す。テスト用のブラウザプロファイルは使い回さない（Tesseract.js や Cache Storage に古いデータが残ると結果が変わる）。

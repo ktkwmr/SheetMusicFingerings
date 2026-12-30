@@ -2,17 +2,13 @@
 
 仕様は `docs/handoff.md`。済んだものから消す。
 
-## Note Namer から引き継いだまま、あとで直すもの
-| もの | いつ |
+## 公開の前に
+| もの | だれが |
 |---|---|
-| `guide`・`faq` の本文と画面写真、`about` の「内容」 | PR 6 |
-| OG 画像の楽譜の絵（まだ音名だけで、運指図がない。アイコンは差し替え済み） | PR 6 |
-| 関連アプリへのリンク（`rel.*`）。定義は `ktkwmr/webapp-baseline` の `related-apps.json` | PR 6 |
-
-## PR 2（パート選択・単音化・音域外の案内を含む）で残したもの
-| もの | いつ |
-|---|---|
-| `guide`・`faq` に残る「見本は歓喜の歌」の説明 | PR 6 |
+| 運指図の確認（リコーダー 3 種・サックス）。`docs/article-review.md` の「2026-12-30」の表 | 演奏できる人 |
+| 記事 4 本・`guide`・`faq` の内容の確認（英日） | 人間 |
+| `ktkwmr/ktkwmr.com` の `home.mjs`（`APPS`・`ICON`・`PREVIEW`。ガイドの一覧に記事 5 本）と `public/robots.txt` の PR | Claude |
+| `ktkwmr/webapp-baseline` の `related-apps.json` に、このアプリの 2 本（`noteflash`・`sheetmusicplayer`）と、このアプリへのリンク元（1 つ目をたどると全アプリを一周する決まり）を足す PR | Claude |
 
 ## 読み取りで残っている間違い（2026-12-25 の五重奏の画像、ソプラニーノの段）
 - 4 小節目：3 連符の 8分 3 つをふつうの 8分と読み、`fixVoiceOverflow` が前の 8分休符を消す

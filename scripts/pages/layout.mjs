@@ -27,8 +27,8 @@ const UI = {
     scrollHint: "Scroll the table sideways →",
     openApp: "Open the app",
     guides: "Guides",
-    cta: "Hear your sheet music",
-    ctaBody: "Take a photo of a score or open an image or PDF, and play it with a cursor that follows the staff. Free, no sign-up, and your music stays on your device.",
+    cta: "Get the fingerings for your own music",
+    ctaBody: "Take a photo of a score or open an image or PDF, and every note gets its recorder or saxophone fingering. Free, no sign-up, and your music stays on your device.",
     footer: "Sheet Music Fingerings · © 2026 ktkwmr",
     source: "Source code on GitHub",
     cookies: "Cookie settings",
@@ -43,8 +43,8 @@ const UI = {
     scrollHint: "表は横にスクロールできます →",
     openApp: "アプリを開く",
     guides: "ガイド",
-    cta: "楽譜を音で確かめる",
-    ctaBody: "楽譜の写真や画像・PDFを読み取って、五線譜の上をカーソルが進みながら再生します。無料・登録不要、楽譜は端末の外に出ません。",
+    cta: "自分の楽譜に運指を付ける",
+    ctaBody: "楽譜の写真や画像・PDFを読み取って、すべての音符の下にリコーダー・サックスの運指図を付けます。無料・登録不要、楽譜は端末の外に出ません。",
     footer: "Sheet Music Fingerings · © 2026 ktkwmr",
     source: "GitHub のソースコード",
     cookies: "Cookie の設定",
@@ -170,6 +170,8 @@ const CSS = `
       table.stack tr { padding: 10px 12px; border-bottom: 1px solid var(--line); }
       table.stack tr:last-child { border-bottom: 0; }
       table.stack th, table.stack td { padding: 2px 0; border: 0; text-align: left; white-space: normal; position: static; background: none; }
+      table.stack tbody th { white-space: normal; }
+      table.stack.text tbody th { white-space: normal; }
       table.stack td:empty { display: none; }
       table.stack td[data-label]::before { content: attr(data-label) " "; color: var(--subtle); font-family: var(--sans); }
       main { padding-top: 28px; }
@@ -226,7 +228,7 @@ ${others.map((l) => `  <meta property="og:locale:alternate" content="${UI[l].loc
   <script type="application/ld+json">
 ${JSON.stringify(jsonLd, null, 2).replace(/</g, "\\u003c").replace(/^/gm, "  ")}
   </script>
-  <style>${CSS}
+  <style>${CSS}${page.css || ""}
   </style>
   <!-- Usage analytics: Cloudflare Zaraz → Google Analytics 4, only after consent (see usage-events.js) -->
   <script src="/cdn-cgi/zaraz/i.js" referrerpolicy="origin"></script>

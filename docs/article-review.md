@@ -15,9 +15,31 @@ PR を出すと Cloudflare のプレビュー URL ができるので、そこで
 | 6 | 権利 | 著作権のある歌詞・曲・画像を使っていないか |
 | 7 | スマホ | 390px 前後の幅で読みやすいか（表は横スクロール） |
 
-## 2026-12-23 Note Namer からコピーした記事（PR 1）
+## 2026-12-30 運指表 3 本・移調の記事・`guide`・`faq`（PR 6）
 
-`guide`・`faq` は名前と画面写真を差し替えただけで、内容は音名のアプリのまま。運指の機能ができたあと、PR 6 で書き直してから確認を頼む（いま細かく読む必要はない）。
+運指の図と説明は `docs/fingerings.json` から、移調の表は計算で作っている（手で書いた運指はない）。本文に書いた前提（ファの指、アルトは同じ指で 4 度上に書く、など）がデータと合わなくなると、ビルドが止まる。
+
+### とくに見てほしいところ
+| 記事 | 見るところ | 理由 |
+|---|---|---|
+| 運指表 3 本 | 図が、実際に吹ける運指か（演奏できる人） | サックスは資料の要約を通して照合しただけ。1 音ずつの確認はしていない |
+| `soprano-recorder-fingering-chart` | 見分け方の「4 番目と 5 番目の穴の大きさ」「G・B の印」 | 穴の大きさは資料 2 つで一致、1 つは逆にも読める書き方だった。「〜のことが多い」と書き、確かな方法（ファの指）を先に置いた |
+| 運指表 3 本 | 「つまずきやすい音」の助言 | 一般に教えられている内容で、1 つずつの出典はない |
+| `saxophone-fingering-chart` | 替え指の使い分け、キーを押す指 | シ♭ のサイドキーとビスキーは人によって考えがちがう（そう書いた） |
+| `guide`・`faq` | Android の Chrome で動くという説明 | 流用元のアプリでの確認。このアプリの Android での動作は未確認 |
+
+### Claude による校閲（検索で確かめたこと）
+| 記述 | 根拠 |
+|---|---|
+| ジャーマン式は 1920 年代に生まれ、ファが簡単になる代わりに ♯ の指が増える | [Wikipedia: Soprano recorder](https://en.wikipedia.org/wiki/Soprano_recorder)、[Philippe Bolton](https://flute-a-bec.com/doigtes-allemands-gb.html) |
+| 4 番目の穴が大きいとジャーマン式 | 島村楽器の記事（検索結果の要約で確認。原文は開いていない） |
+| アルトサックスは長 6 度、テナーサックスは長 9 度低く鳴る。調号は ♯ +3・+2 | [inttheory: Instrumental transpositions](https://intmus.github.io/inttheory/12-reading-scores/a1-insttransandrange.html) |
+| シ♭ は、順番に動くときサイドキー、跳ぶときビスキー | [Best Saxophone Website Ever](https://www.bestsaxophonewebsiteever.com/?p=4755) ほか |
+
+どれも検索結果の要約で確かめたもので、ページの原文は開いていない。
+
+### ほかのアプリの記事との重なり
+音名の対応表・♯♭ と調号は Note Namer、撮り方・読み取りミスの直し方は Sheet Music Player の記事へリンクし、書いていない。コード譜の移調は Chord Transposer へリンクした。
 
 ## 確認が終わったら
 
