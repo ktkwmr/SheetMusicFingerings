@@ -12,7 +12,7 @@ for (let m = 62; m <= 73; m++) must(keys(m + 12) === ("octave " + keys(m)).trim(
 must(keys(73) === "" && keys(74) === "octave L1 L2 L3 R1 R2 R3", "C#5 all open, D5 six fingers and the octave key");
 
 const KEYS = [
-  ["octave", "左手の親指。レ（D5）から上で押す", "Left thumb. Pressed from D5 up"],
+  ["octave", "左手の親指。基本的にレ（D5）から上の音で使う", "Left thumb. Used, as a rule, for D5 and above"],
   ["Gs", "左手の小指", "Left little finger"],
   ["lowCs", "左手の小指", "Left little finger"],
   ["lowB", "左手の小指", "Left little finger"],
@@ -72,7 +72,7 @@ ${cards(lang, X, 62, 73)}
 <h3>${ja ? "オクターブキーを押す音（レ〜ド♯）" : "With the octave key (D to C♯)"}</h3>
 ${cards(lang, X, 74, 85)}
 <h3>${ja ? "パームキーを使う高い音（レ〜ファ♯）" : "High notes with the palm keys (D to F♯)"}</h3>
-${cards(lang, X, 86, 90, null, { 90: ja ? "高い F♯ キーのある楽器だけ。" : "Only on saxophones with a high F♯ key." })}`;
+${cards(lang, X, 86, 90, null, { 90: ja ? "この指は、高い F♯ キーのある楽器用です。キーがない楽器では、フロントFキーを使う替え指があります。先生や楽器の運指表で確かめてください。" : "This fingering is for saxophones with a high F♯ key. Without it, there are alternates that use the front F key: ask a teacher or see the chart for your instrument." })}`;
 };
 const css = CSS + `
     .alts { display: flex; gap: 10px; }
@@ -124,7 +124,7 @@ ${altTable("en")}
   <li><b>D and above with the octave key.</b> From D to C♯ the fingers are the same as an octave lower, so the octave key is the only new thing to remember.</li>
   <li><b>High D and above.</b> The palm keys open one after another: D, E♭, then F. Keep the other fingers close to their keys.</li>
 </ul>
-<p>The reference for this chart is <a href="${X.source}" rel="noopener">MuseScore's saxophone fingering chart</a>. Some notes have further alternates that are not listed here.</p>
+<p>The reference for this chart is <a href="${X.source}" rel="noopener">MuseScore's saxophone fingering chart</a>. Some notes have further alternates that are not listed here. The best fingering for a high note can vary with the make and model of the saxophone and with the player, so follow the chart that came with yours if it differs.</p>
 `,
   },
   ja: {
@@ -168,7 +168,7 @@ ${altTable("ja")}
   <li><b>オクターブキーを押す音</b>：レからド♯ までは、1 オクターブ下と同じ指です。オクターブキーを足すだけ、と覚えられます。</li>
   <li><b>高いレから上</b>：左手のパームキーを、D・E♭・F の順に足していきます。使わない指もキーの近くに置いておきます。</li>
 </ul>
-<p>この表は、<a href="${X.source}" rel="noopener">MuseScore のサックスの運指表</a>を参考にしました。ここに載せていない替え指もあります。</p>
+<p>この表は、<a href="${X.source}" rel="noopener">MuseScore のサックスの運指表</a>を参考にしました。ここに載せていない替え指もあります。高い音は、楽器のメーカーや機種、吹く人によって出やすい指がちがうことがあります。お使いの楽器に付いている運指表とちがうときは、そちらを優先してください。</p>
 `,
   },
 };
