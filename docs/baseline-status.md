@@ -51,7 +51,7 @@ ktkwmr/NoteNamer（コミット `0c5c461`）からコピーして作ったので
 | # | 項目 | 状態 | メモ |
 |---|---|---|---|
 | 3-1 | manifest.json | ✅ | |
-| 3-2 | アイコン一式 | ❌ | まだ Note Namer のアイコンのまま。PR 6 で作る |
+| 3-2 | アイコン一式 | ✅ | 音符とリコーダーの穴の図。PNG は `render-icons.mjs` で生成 |
 | 3-3 | PWA/iOS 用 meta | ✅ | |
 | 3-4 | sw.js（ネットワーク優先） | ✅ | 例外: 読み取りエンジン（`engine/`）はキャッシュ優先。`omr-worker.mjs` が専用のキャッシュ `sheetmusicfingerings-engine-<version>` に保存し、sw.js はそこから返すだけ（130MB を二重に持たない） |
 | 3-5 | SW 登録 | ✅ | |

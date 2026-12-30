@@ -6,7 +6,7 @@
 | もの | いつ |
 |---|---|
 | `guide`・`faq` の本文と画面写真、`about` の「内容」 | PR 6 |
-| アイコン（`icons/`、`index.html`・`layout.mjs`・`404.html`・`og-image.html` に埋め込んだ同じ絵）と OG 画像 | PR 6 |
+| OG 画像の楽譜の絵（まだ音名だけで、運指図がない。アイコンは差し替え済み） | PR 6 |
 | 関連アプリへのリンク（`rel.*`）。定義は `ktkwmr/webapp-baseline` の `related-apps.json` | PR 6 |
 
 ## PR 2（パート選択・単音化・音域外の案内を含む）で残したもの
