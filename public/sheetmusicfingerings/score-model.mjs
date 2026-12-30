@@ -736,6 +736,62 @@ function wholeTriplets(stream, len, beat) {
   go(0, 0, [], 0);
   return best && best.length && (!tie || stream.reduce((s, g) => s + g.step, 0) - len >= beat - 1e-6) && tries <= 20000 ? best : null;
 }
+// Grace notes read as triplet notes: two small 16ths before a ⌊3⌋ of three 8ths came as five triplet 8ths without
+// a bracket ("Totoro" for recorders, sopranino, m. 5-7), so the measure was two triplet 8ths too long and
+// fixPlainTriplets made the quarters around them triplet notes. In a voice too long by exactly two of its triplet
+// notes for each run of five equal ones (no rests, no chords, no bracket), the first two of the run are made grace
+// notes. Goes before fixPlainTriplets. Only for what the reader wrote.
+function makeGrace(doc, g) {
+  const el = g.els[0];
+  for (const name of ["duration", "time-modification", "dot"]) for (const c of kids(el, name)) c.remove();
+  el.insertBefore(doc.createElement("grace"), el.firstChild);
+  const type = kids(el, "type")[0];
+  if (type) type.textContent = "16th";
+  g.step = 0;
+}
+export function fixGraceTriplets(xml) {
+  if (!/<time-modification>/.test(xml)) return xml;
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  let changed = false;
+  for (const part of Array.from(doc.querySelectorAll("score-partwise > part"))) {
+    let divisions = 1, beats = 4, beatType = 4;
+    for (const m of kids(part, "measure")) {
+      for (const a of kids(m, "attributes")) {
+        if (text(a, "divisions")) divisions = +text(a, "divisions");
+        if (text(a, "time beats")) { beats = +text(a, "time beats"); beatType = +text(a, "time beat-type"); }
+      }
+      if (m.querySelector("multiple-rest") || !m.querySelector("time-modification")) continue;
+      const len = beats * 4 / beatType * divisions;
+      const { groups, tail } = measureGroups(m);
+      let moved = false;
+      for (const vg of byKey(groups, (g) => g.voice).values()) {
+        const runs = [];
+        let run = [];
+        for (const g of [...vg, null]) {
+          if (g && g.step && tripletOf(g)) { run.push(g); continue; }
+          if (run.length) runs.push(run);
+          run = [];
+        }
+        const fives = runs.filter((r) => r.length === 5 && r.every((g) => g.step === r[0].step && !g.rest &&
+          g.els.length === 1 && !g.els[0].querySelector("tuplet")));
+        const over = vg.reduce((s, g) => s + g.step, 0) - len;
+        if (!fives.length || Math.abs(fives.reduce((s, r) => s + 2 * r[0].step, 0) - over) > 1e-6) continue;
+        for (const r of fives) for (const g of r.slice(0, 2)) makeGrace(doc, g);
+        moved = true;
+      }
+      if (!moved) continue;
+      // The other voices too: a <backup> counted from the end of the long one put them late
+      for (const vg of byKey(groups, (g) => g.voice).values()) {
+        if (Math.abs(vg.reduce((s, g) => s + g.step, 0) - len) > 1e-6) continue;
+        let at = 0;
+        for (const g of vg) { g.start = at; at += g.step; }
+      }
+      writeGroups(doc, m, groups, tail);
+      changed = true;
+    }
+  }
+  return changed ? new XMLSerializer().serializeToString(doc) : xml;
+}
 export function fixPlainTriplets(xml) {
   if (!/<time-modification>/.test(xml)) return xml;
   const doc = new DOMParser().parseFromString(xml, "application/xml");

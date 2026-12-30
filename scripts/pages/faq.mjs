@@ -7,7 +7,7 @@ ${items.map((qa) => `<dt id="${qa.id}">${qa.q}</dt>\n<dd>${qa.a}</dd>`).join("\n
 
 const en = [
   { id: "phone", q: "Can I use it on a phone, an iPad, Safari, or Firefox?", a: `<p>The app is tested on Chrome and Edge 137 or later on a computer, Safari on iPhone (iOS 27.2), and Chrome on Android (137 or later). The reading engine needs a browser feature called JavaScript Promise Integration (JSPI). Browsers without it show a message instead. On an iPhone, update to iOS 27.2 or later. Firefox (153 or later) and Safari on a Mac or iPad (27 or later) have it too, but the app has not been tested on them yet, and older phones and tablets may not have enough memory for reading (about 2 GB). If it does not work, take the photo with your phone and open it on a computer.</p>` },
-  { id: "free", q: "Is it free? Do I need an account?", a: `<p>It is free, with no account and no sign-up. The app shows ads (Google AdSense).</p>` },
+  { id: "free", q: "Is it free? Do I need an account?", a: `<p>It is free, with no account and no sign-up. The app may show ads (Google AdSense).</p>` },
   { id: "instruments", q: "Which instruments are supported?", a: `<p>Soprano (descant) recorder with Baroque or German fingering, alto (treble) recorder with Baroque fingering, alto saxophone, and tenor saxophone.</p>` },
   { id: "others", q: "Can I use it for a tenor recorder or a baritone saxophone?", a: `<p>For the fingerings, yes. A tenor recorder is fingered like a soprano, so choose Soprano recorder. A bass recorder is fingered like an alto. For music written for soprano or baritone sax, choose Alto sax or Tenor sax and leave “This score is written for” at Saxophone. Only the pitch you hear with ▶ will not be that of your instrument, and a few of the lowest or highest notes may differ.</p>` },
   { id: "german", q: "Is my recorder Baroque or German?", a: `<p>Play F with the thumb and 1, 2, 3, 4. If that is in tune, it is German. If it is too high, it is Baroque. See ${link("en", "soprano-recorder-fingering-chart", "the soprano recorder fingering chart")}.</p>` },
@@ -29,7 +29,7 @@ const en = [
 
 const ja = [
   { id: "phone", q: "スマホや iPad、Safari、Firefox で使えますか？", a: `<p>動作を確認しているのは、PC の Chrome・Edge（137 以降）、iPhone の Safari（iOS 27.2）、Android の Chrome（137 以降）です。読み取りエンジンには JavaScript Promise Integration（JSPI）というブラウザの機能が必要で、この機能がないブラウザでは案内を表示します。iPhone は iOS 27.2 以降に更新してください。Firefox（153 以降）、Mac や iPad の Safari（27 以降）にもこの機能はありますが、これらでの動作はまだ確かめていません。また、古いスマホやタブレットは読み取りに必要なメモリ（約 2GB）が足りないことがあります。うまくいかないときは、写真をスマホで撮って PC で開いてください。</p>` },
-  { id: "free", q: "無料ですか？ 登録は必要ですか？", a: `<p>無料です。アカウント登録は要りません。アプリの画面に広告（Google AdSense）を表示します。</p>` },
+  { id: "free", q: "無料ですか？ 登録は必要ですか？", a: `<p>無料です。アカウント登録は要りません。アプリの画面に広告（Google AdSense）を表示することがあります。</p>` },
   { id: "instruments", q: "どの楽器に対応していますか？", a: `<p>ソプラノリコーダー（バロック式・ジャーマン式）、アルトリコーダー（バロック式）、アルトサックス、テナーサックスです。</p>` },
   { id: "others", q: "テナーリコーダーやバリトンサックスでも使えますか？", a: `<p>運指を見るだけなら使えます。テナーリコーダーはソプラノと同じ指なので「ソプラノリコーダー」、バスリコーダーは「アルトリコーダー」を選んでください。ソプラノサックス・バリトンサックス用に書かれた楽譜は、「アルトサックス」か「テナーサックス」を選び、「楽譜の種類」を「サックス用の楽譜」のままにします。ただし、▶ で鳴る高さは実際の楽器と合いません。いちばん低い音や高い音では、指がちがうこともあります。</p>` },
   { id: "german", q: "自分のリコーダーがバロック式かジャーマン式か分かりません。", a: `<p>親指と 1・2・3・4 をふさいで吹き、ファの高さに合えばジャーマン式、それより高ければバロック式です。くわしくは${link("ja", "soprano-recorder-fingering-chart", "ソプラノリコーダーの運指表")}をご覧ください。</p>` },
