@@ -28,8 +28,7 @@ import { twinkleXml } from "./sample-score.mjs";
 
 // Footer order
 const PAGES = ["guide", "soprano-recorder-fingering-chart", "alto-recorder-fingering-chart", "saxophone-fingering-chart", "transposing-for-saxophone", "faq"];
-// Site information (operator and privacy policy)
-const INFO_PAGES = ["about", "privacy"];
+// About and the privacy policy are ktkwmr.com/about/ and /privacy/, one page for every app (see layout.mjs)
 
 const CHECK = process.argv.includes("--check");
 const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
@@ -46,31 +45,18 @@ async function load(slug) {
 }
 const pages = [];
 for (const slug of PAGES) pages.push(await load(slug));
-const infoPages = [];
-for (const slug of INFO_PAGES) infoPages.push({ ...(await load(slug)), info: true });
 
 function jsonLdFor(lang, page) {
   const t = page[lang];
   const url = ORIGIN + pagePath(lang, page.slug);
   const author = { "@type": "Person", name: "ktkwmr", url: "https://github.com/ktkwmr" };
-  if (page.info) {
-    return {
-      "@context": "https://schema.org",
-      "@type": page.schemaType || "WebPage",
-      name: t.heading || t.title,
-      description: t.description,
-      url,
-      inLanguage: lang,
-      ...(page.modified ? { dateModified: page.modified } : {}),
-      isPartOf: { "@type": "WebSite", name: "Sheet Music Fingerings", url: ORIGIN + APP_PATH[lang] },
-    };
-  }
   if (page.faq) {
     return {
       "@context": "https://schema.org",
       "@type": "FAQPage",
       url,
       inLanguage: lang,
+      dateModified: page.modified,
       mainEntity: t.faq.map((qa) => ({
         "@type": "Question",
         name: qa.q,
@@ -95,17 +81,22 @@ function jsonLdFor(lang, page) {
 }
 
 const outputs = new Map();
-for (const page of [...pages, ...infoPages]) {
+for (const page of pages) {
   for (const lang of LANGS) {
     const t = page[lang];
     const body = typeof t.body === "function" ? t.body() : t.body;
-    const html = renderPage({ lang, page, pages, infoPages, body, jsonLd: jsonLdFor(lang, page) });
+    const html = renderPage({ lang, page, pages, body, jsonLd: jsonLdFor(lang, page) });
     outputs.set(PUBLIC + pagePath(lang, page.slug).slice(1) + "index.html", html);
   }
 }
 
 // ---------- sitemap.xml ----------
 // Each entry: the paths of one page in each language (the app's ja/ page comes from scripts/build-ja.mjs)
+// The date of the last change, for the articles (the app page has none)
+const lastmod = (loc) => {
+  const page = pages.find((p) => loc.endsWith(`/${p.slug}/`));
+  return page ? `    <lastmod>${page.modified}</lastmod>\n` : "";
+};
 const alternates = (paths) =>
   [
     ...Object.entries(paths).map(([l, path]) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${ORIGIN}${path}" />`),
@@ -113,10 +104,10 @@ const alternates = (paths) =>
   ].join("\n");
 const urlEntries = [
   APP_PATH,
-  ...[...pages, ...infoPages].map((p) => Object.fromEntries(LANGS.map((l) => [l, pagePath(l, p.slug)]))),
+  ...pages.map((p) => Object.fromEntries(LANGS.map((l) => [l, pagePath(l, p.slug)]))),
 ]
   .flatMap((paths) =>
-    Object.values(paths).map((loc) => `  <url>\n    <loc>${ORIGIN}${loc}</loc>\n${alternates(paths)}\n  </url>`)
+    Object.values(paths).map((loc) => `  <url>\n    <loc>${ORIGIN}${loc}</loc>\n${lastmod(loc)}${alternates(paths)}\n  </url>`)
   )
   .join("\n");
 outputs.set(

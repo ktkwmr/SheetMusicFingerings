@@ -96,7 +96,7 @@ ktkwmr/NoteNamer（コミット `0c5c461`）からコピーして作ったので
 | # | 項目 | 状態 | メモ |
 |---|---|---|---|
 | 7-1 | アプリ内のプライバシー | ✅ | 楽譜を送らないこと、カメラ、保存するデータ |
-| 7-2 | プライバシーポリシー | ✅ | 制定日 2026-12-23 |
+| 7-2 | プライバシーポリシー | ✅ | 全アプリ共通の `ktkwmr.com/privacy/`（このアプリの分は `#sheetmusicfingerings`、元データは `ktkwmr/ktkwmr.com` の `app-notes.mjs`）。`/sheetmusicfingerings/privacy/`・`about/` は `_redirects` で転送 |
 | 7-3 | 運営者情報 | ✅ | 免責（読み取り結果の正確さ・楽譜の利用）、AGPL と homr |
 | 7-4 | 問い合わせ窓口 | ✅ | メール（ktkwmrdev@gmail.com）と GitHub Issues。about・privacy・アプリ内の説明に記載 |
 | 7-5 | 文言のそろえ | ✅ | |
@@ -128,7 +128,7 @@ ktkwmr/NoteNamer（コミット `0c5c461`）からコピーして作ったので
 | 9-11 | ダイアログのフォーカス | ✅ | |
 | 9-12 | ステータスバーのにじみ | ⚠️ | PC・タブレットはヘッダーを sticky に。スマホ（幅 900px 以下・高さ 520px 以下）は楽譜を広く見せるためヘッダーをスクロールさせ、代わりに `body::before`（高さ `env(safe-area-inset-top)`、不透明、sticky）を上端に置き、その下に再生・停止の行だけを sticky にしている。iPhone 実機での効果は未確認 |
 | 9-15 | 再生コントロール | ✅ | ▶／❚❚ をアイコンだけで切り替え、■ で止めて最初に戻る。Space・Home |
-| 9-18 | 関連アプリへのリンク | ⚠️ | NoteFlash と Sheet Music Player の 2 つ。`related-apps.json` への追加と、このアプリへのリンク元は公開のときに決める |
+| 9-18 | 関連アプリへのリンク | ⚠️ | NoteFlash と Sheet Music Player の 2 つ。`related-apps.json` への追加と、このアプリへのリンク元はまだ（`docs/todo.md`） |
 
 ## 10〜15
 
@@ -140,7 +140,7 @@ ktkwmr/NoteNamer（コミット `0c5c461`）からコピーして作ったので
 | 10-4 | 画面写真 | ✅ | `render-guide-images.mjs`（きらきら星・歓喜の歌） |
 | 10-5 | 導線 | ✅ | 記事末尾の「アプリを開く」、フッターに全記事、言語の切り替え（ほかの 2 言語へのリンク）。アプリ側は設定メニューと「使い方」の 2 か所 |
 | 10-6 | 公開前の UX レビュー | ⚠️ | 390px・1100px で全記事に横スクロールとリンク切れ（ページ内）がないことを Playwright で確認。目視は人間の確認で |
-| 10-7 | 人間の内容確認 | 👤 待ち | 観点は `docs/article-review.md` の「2026-12-30」 |
+| 10-7 | 人間の内容確認 | ✅ | 2026-12-30 にユーザーが確認。運指そのものの、演奏できる人の確認は後日（`docs/todo.md`） |
 | 11-1〜11-3 | Web Analytics | ✅ | 同じ token |
 | 11-4 | 本番での beacon 確認 | 👤 待ち | 公開後 |
 | 17 | Zaraz + GA4（同意したときだけ） | ✅ | Note Namer のものを引き継いだ。イベント名の前置きは `smf_`（`docs/analytics.md`） |

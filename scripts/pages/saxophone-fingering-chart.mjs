@@ -82,6 +82,7 @@ const css = CSS + `
 export default {
   slug: "saxophone-fingering-chart",
   published: "2026-12-30",
+  modified: "2026-12-30",
   css,
   en: {
     title: "Saxophone Fingering Chart for Alto and Tenor: All 33 Notes with Alternates",

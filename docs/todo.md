@@ -2,13 +2,11 @@
 
 仕様は `docs/handoff.md`。済んだものから消す。
 
-## 公開の前に
-| もの | だれが |
-|---|---|
-| 運指図の確認（リコーダー 3 種・サックス）。`docs/article-review.md` の「2026-12-30」の表 | 演奏できる人 |
-| 記事 4 本・`guide`・`faq` の内容の確認（英日） | 人間 |
-| `ktkwmr/ktkwmr.com` の `home.mjs`（`APPS`・`ICON`・`PREVIEW`。ガイドの一覧に記事 5 本）と `public/robots.txt` の PR | Claude |
-| `ktkwmr/webapp-baseline` の `related-apps.json` に、このアプリの 2 本（`noteflash`・`sheetmusicplayer`）と、このアプリへのリンク元（1 つ目をたどると全アプリを一周する決まり）を足す PR | Claude |
+## 運指の確認（公開のあとに、必要に応じて）
+運指図は演奏できる人の確認がまだ（2026-12-30、ユーザーの判断で公開を先にした）。間違いが見つかったら `docs/fingerings.json` を直す。見る点は `docs/article-review.md` の「2026-12-30」の表。
+
+## 関連アプリのリンク
+`ktkwmr/webapp-baseline` の `related-apps.json` に、このアプリの 2 本（`noteflash`・`sheetmusicplayer`）と、このアプリへのリンク元（1 つ目をたどると全アプリを一周する決まり）を足す PR。`sheetmusicharmonizer` もまだ載っていない。
 
 ## 読み取りで残っている間違い（2026-12-25 の五重奏の画像、ソプラニーノの段）
 - 4 小節目：3 連符の 8分 3 つをふつうの 8分と読み、`fixVoiceOverflow` が前の 8分休符を消す
@@ -31,4 +29,6 @@
 | 計測イベントが `nn_nn_nosound` として送られる（`track()` が `nn_` を足すのに、名前にも `nn_` がある） | `index.html` `track("nosound", …)` | 必要 | なし（`track()` が前置きを足さない） | 要確認 |
 
 - 「必要」は、Note Namer `0c5c461`・Part Practice Player `de03f75` のコードを見て判断した（画面では未確認）。「要確認」はコードを見ていない。入れる前に、それぞれの最新の `main` で確かめる。
+- Note Namer には 2026-12-29 に、3 連符の直しと装飾音の読み違いの直し（`fixGraceTriplets`）が別に入った（`6034a95`・`d7f824b`）。上の Note Namer の「必要」は古いので、そちらの実装と比べてから、足りない分だけ入れる。
+- 逆に Note Namer にあってこのアプリにないもの: `fixGraceTriplets`（上の「装飾音 2 つを 3 連符の 8分と読む」を直す）、エンジン v5（斜めから撮った写真で右手のあとに左手がつながる。`a5491e1`）。
 - テスト（`tests/score-model.test.mjs`・`tests/note-names.test.mjs` に足した分）も一緒に移す。

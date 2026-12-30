@@ -34,6 +34,7 @@ ${cards(lang, B, 84, 86, G, { 85: ja ? "足部管の先もふさぐとする資�
 export default {
   slug: "soprano-recorder-fingering-chart",
   published: "2026-12-30",
+  modified: "2026-12-30",
   css: CSS,
   en: {
     title: "Soprano Recorder Fingering Chart: Baroque and German, All 27 Notes",

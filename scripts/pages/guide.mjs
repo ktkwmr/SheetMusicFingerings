@@ -4,6 +4,7 @@ import { shot, image, link, MAX_FILES } from "./parts.mjs";
 export default {
   slug: "guide",
   published: "2026-12-30",
+  modified: "2026-12-30",
   en: {
     title: "How to Add Recorder and Saxophone Fingerings to Sheet Music from a Photo",
     heading: "How to add fingerings to sheet music from a photo",

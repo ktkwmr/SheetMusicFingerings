@@ -1,6 +1,6 @@
 # Sheet Music Fingerings
 
-楽譜の写真・画像・PDF・MusicXML を、ブラウザ内の光学楽譜認識（homr）で読み取り、選んだ楽器（リコーダー・サックス）の運指図をすべての音符の下に付けて表示・印刷・保存・共有する Web アプリ（公開前）。公開予定の URL: https://ktkwmr.com/sheetmusicfingerings/ （日本語: /sheetmusicfingerings/ja/）
+楽譜の写真・画像・PDF・MusicXML を、ブラウザ内の光学楽譜認識（homr）で読み取り、選んだ楽器（リコーダー・サックス）の運指図をすべての音符の下に付けて表示・印刷・保存・共有する Web アプリ。公開 URL: https://ktkwmr.com/sheetmusicfingerings/ （日本語: /sheetmusicfingerings/ja/）
 構成・開発・デプロイの詳細は README.md、仕様と作業手順は `docs/handoff.md`（引き継ぎ資料）を参照。
 
 ## 流用元
@@ -34,7 +34,7 @@
 ## ルール
 - 手で編集するのは `public/sheetmusicfingerings/index.html`・`omr-worker.mjs`・`score-model.mjs`・`parts.mjs`・`monophonic.mjs`・`written.mjs`・`note-names.mjs`・`fingerings.mjs`・`export-pages.mjs`・`editor.mjs`・`sw.js`、`engine/python/`、`scripts/`。
   生成ファイルは編集しない:
-  - `public/sheetmusicfingerings/ja/index.html`、記事と情報ページ（`guide/`・`faq/`・`about/`・`privacy/` とその `ja/`）、`sitemap.xml`、見本の楽譜 `sample/twinkle*.musicxml`（`scripts/sample-score.mjs`）、`fingerings.json`（`docs/fingerings.json` のコピー。直すのは `docs/` のほう）→ `node scripts/build-ja.mjs`・`node scripts/build-pages.mjs`（`--check` で確認）
+  - `public/sheetmusicfingerings/ja/index.html`、記事（`guide/`・`faq/`・運指表など。`ja/` も）、`sitemap.xml`、見本の楽譜 `sample/twinkle*.musicxml`（`scripts/sample-score.mjs`）、`fingerings.json`（`docs/fingerings.json` のコピー。直すのは `docs/` のほう）→ `node scripts/build-ja.mjs`・`node scripts/build-pages.mjs`（`--check` で確認）
   - `public/sheetmusicfingerings/guide/img/` → `node scripts/render-guide-images.mjs`（`npx wrangler dev` を起動してから）
   - `public/sheetmusicfingerings/engine/<version>/`、`vendor/`、`THIRD_PARTY_LICENSES.md` → `python3 scripts/build-engine.py`（`--check` で確認。`engine/python/` だけを変えたときは `--homr-only` で `homr.zip` と manifest だけを作り直せる）
 - 画面の文言は `index.html` の `I18N`（en / ja。キーは 2 言語でそろえる。`build-ja.mjs` が確かめる）に書き、要素には `data-i18n` / `data-i18n-html` / `data-i18n-attr` を付ける。JS で作る文言は `t()` を使う。子要素を持つ要素に `data-i18n` は付けない（`build-ja.mjs` が止まる）。
@@ -69,7 +69,7 @@
 - homr は 1番／2番かっこ（五線の上の細い線）をよく読み落とす（写真の楽譜で、`:|` は読めてもかっこが出ず、繰り返しのあとも 1番かっこを弾いた）。`:|` の直後に小節があるだけでは、かっこのないふつうの繰り返しと区別できない。ただし 2番かっこはふつう 1番かっこと同じように始まる（同じ歌詞・同じ和音）ので、読み取り結果は `guessEndings`（`score-model.mjs`）で、楽譜にかっこが 1 つもなく、`:|` の小節と次の小節が「1 拍目の音の 3/4 以上が同じ」かつ「同じ位置の同じ音が全体の半分以上」のときだけ、`:|` の小節を 1番、次の小節を 2番かっこにする（「Angels We Have Heard on High」の写真で 1 拍目 100%・全体 67%、ほかの隣り合う小節は全体 24% 以下。2026-12-01）。それ以外は推測しない。読み取り結果に `<repeat` があるときは案内（`warn.repeats`）を出し、編集画面で小節番号を選んで `|:`・`:|`・`1.`・`2.` を付け外しできる（`model.measures` の `fwd`・`back`・`ending`。`buildXml` の `barlineXml` が元の小節線の記号を外して書き直す）。
 - 再生の時刻は繰り返しを展開した時刻（OSMD のカーソルの `CurrentEnrolledTimestamp`）。小節の一覧（`timeline.measures`、メトロノーム・カウントイン）も弾く順に作り、同じ小節が何度も出る（`m` が楽譜の小節の番号）。
 - `ja/index.html` には `<base href="/sheetmusicfingerings/">` がある。JS で URL を組み立てるときは `location.href` ではなく `document.baseURI` を基準にする（`location.href` だと `/ja/` の下を指して 404 になる）。動的 `import()` も `importApp("x.mjs")`（`document.baseURI` 基準の絶対 URL）を使う。Safari はインラインスクリプトの `import("./x.mjs")` を `<base>` ではなくページの URL から解決するので、日本語ページで 404 になる。
-- 広告（Google AdSense、パブリッシャー ID `pub-5703073140543525`）: アプリの画面（`index.html`）の `<head>` でだけ `adsbygoogle.js` を読む（記事・about・privacy・404 には入れない）。形式は自動広告のアンカー広告だけ（AdSense の管理画面で設定。自前の広告枠を画面に固定するのは AdSense の規約で PC の幅 300px 以下に限られ、時間での入れ替え（オートリフレッシュ）は禁止）。`ads.txt` と、サイトの確認用の meta はドメイン直下（`ktkwmr/ktkwmr.com`）。CSP のホストは `public/_headers` のコメント参照。広告の Cookie と外部送信はプライバシーの説明（`privacy.mjs`、アプリ内の `privacy.body`、README）に書いている。
+- 広告（Google AdSense、パブリッシャー ID `pub-5703073140543525`）: アプリの画面（`index.html`）の `<head>` でだけ `adsbygoogle.js` を読む（記事・404 には入れない）。形式は自動広告のアンカー広告だけ（AdSense の管理画面で設定。自前の広告枠を画面に固定するのは AdSense の規約で PC の幅 300px 以下に限られ、時間での入れ替え（オートリフレッシュ）は禁止）。`ads.txt` と、サイトの確認用の meta はドメイン直下（`ktkwmr/ktkwmr.com`）。CSP のホストは `public/_headers` のコメント参照。広告の Cookie と外部送信はプライバシーの説明（共通のポリシー、アプリ内の `privacy.body`、README）に書いている。
 - 開いている楽譜は `localStorage` の `sheetmusicfingerings-state`、最近の楽譜（最大 10 曲）は IndexedDB の `sheetmusicfingerings-history` に保存する。どちらも読み込んだ値は `validScore` で検証してから使う。新しいファイルを開いたらテンポは楽譜の値に、移調は 0 に戻す。タイトルは MusicXML の `work-title`／`movement-title`、なければ読み込んだ日時（タイトルの OCR はしない）。
 - 再生ボタンは共通ルール（ベースライン）どおり、▶／❚❚ のアイコンだけで切り替える一時停止と、■（停止して最初に戻る）。
 - 流用元にあったループ、パートの強調・消音、MIDI・MP3 の書き出し（`export.mjs`・lamejs）は MVP の画面から外した（`docs/handoff.md`）。戻すときは SheetMusicPlayer の同じコードを移植する。
@@ -88,7 +88,9 @@
 - 楽譜を開いていないとき（初回・クリアのあと）は、見本「きらきら星」（ヘ長調・単旋律・F4〜D5。4 楽器とも音域に入り、バロック式とジャーマン式で違うファがある）`sample/twinkle.musicxml`（日本語ページは `-ja`）を表示する（`showSample`）。エンジンはダウンロードしない。`state.sample` の間は保存しない（`saveState` が何もしない。最近の楽譜にも入らない）、「クリア」は押せない。ファイルを開くと入れ替わる。
 - 印刷・画像・共有（`export-pages.mjs`）: 画面とは別の OSMD を `pageFormat: "A4_P"`（`PAGE_ZOOM` 0.8、余白を詰める）で描き、`osmd.render()` のたびに `draw`（`drawFingerings`）で運指図を入れ（図が 46px に届かなければ 0.85・0.72 倍で描き比べる）、ページごとの SVG の下にタイトル・ページ番号・「Sheet Music Fingerings で作成」（`prefs.credit` で消せる）を入れる。印刷は `#printArea` にページを入れ、`html.printing` の間だけそれ以外を隠す。PNG は SVG をキャンバスに 2 倍で描く。共有は Web Share でページの画像を送る（画像づくりのあいだにブラウザのタップの有効期限が切れたときは、作った画像を `pagesCache` に残して「もう一度押して」と出す）。MusicXML の保存は音名を歌詞として入れた版。
 - 利用状況の計測（Cloudflare Zaraz → GA4、同意バナーで同意した人だけ。ベースライン §17）: `usage-events.js`（ベースラインの雛形のコピー。タップ `smf_tap`・設定の変更 `smf_change`・滞在時間 `smf_engaged`）と、主な機能の `track()`（`index.html` の `addFilesNow()`・`openMusicXml()`・読み取り（Sheet Music Player の `smp_open`・`smp_read` と同じ）・再生・`printNow()`・`savePngs()`・`sharePngs()`・MusicXML の保存）。楽譜の内容（タイトル・ファイル名・音符・画像・エラーの本文）は送らない。イベントを足したら `docs/analytics.md` の表と GA4 のカスタム定義、送る内容を変えたらプライバシーの説明も直す。
-- 外部ホストを足したら `public/_headers` の CSP と、プライバシーの説明（`scripts/pages/privacy.mjs`、アプリ内の `privacy.body`、README）を同じ PR で直す。
+- 外部ホストを足したら `public/_headers` の CSP と、プライバシーの説明（アプリ内の `privacy.body`、README）を同じ PR で直し、`ktkwmr/ktkwmr.com` の `scripts/pages/app-notes.mjs`（ポリシーの元データ）を直す PR も出す。
+- 運営者情報とプライバシーポリシーは全アプリ共通の 1 ページ（`ktkwmr/ktkwmr.com` の `/about/`・`/privacy/`）。このアプリの分は `/privacy/#sheetmusicfingerings` に出る。`/sheetmusicfingerings/about/`・`privacy/` は `public/_redirects` で転送する。
+- 記事の内容を変えたら、そのページの `modified`（`scripts/pages/<slug>.mjs`）も直す。見出しの下の更新日、JSON-LD、sitemap の `lastmod` に出る。
 - トップページ（https://ktkwmr.com/）のアプリ一覧に、このアプリの名前・説明・特徴を載せる（`ktkwmr/ktkwmr.com` の `scripts/pages/home.mjs` の `APPS`。アイコンは `ICON`。`public/robots.txt` の `Sitemap:` 行も）。ガイド記事を追加・改名・削除したとき、アプリ名・説明・アイコンを変えたときは、`ktkwmr/ktkwmr.com` に `home.mjs` を直す PR を別に出す（ベースライン §2-16）。
 - アプリの下のフッター（`index.html` の `foot.guides`、英日）に記事の一覧を手で書いている（このアプリはアプリの下の説明に記事の一覧がないため。ベースライン §9-14）。記事を追加・改名・削除したら、ここも直す。
 - 記事（ガイド）は `guide`・運指表 3 本（`soprano-recorder-`・`alto-recorder-`・`saxophone-fingering-chart`）・`transposing-for-saxophone`・`faq` の 6 本・英日（`scripts/pages/`）。「音ごとに 1 ページ」の大量生成はしない（`docs/handoff.md`「記事と広告」）。運指表の図・説明・表は `scripts/pages/charts.mjs` が `docs/fingerings.json` とアプリの `fingerings.mjs` から作り、音ごとに `#fs4` のような id を付ける。本文に書いた運指の前提は `must()` で確かめ、データと合わないとビルドが止まる（止まったら本文も直す）。スマホで横スクロールになる表は作らない。`photo-tips`・`fix-errors` は Sheet Music Player、音名の記事は Note Namer のものへリンクし、複製しない（`parts.mjs` の `OTHER_APPS`。ドメイン内の似たページは AdSense の「有用性の低いコンテンツ」の一因になる）。記事には広告を入れない。記事の追加・変更は PR のプレビューで人間が内容を確認してからマージする（`docs/article-review.md`）。

@@ -33,6 +33,7 @@ ${cards(lang, A, 89, 91, null, { 90: ja ? "足部管の先は、いすに座っ�
 export default {
   slug: "alto-recorder-fingering-chart",
   published: "2026-12-30",
+  modified: "2026-12-30",
   css: CSS,
   en: {
     title: "Alto Recorder Fingering Chart: All 27 Notes, and Switching from Soprano",

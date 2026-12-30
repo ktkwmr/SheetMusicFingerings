@@ -14,7 +14,7 @@
 - 同じオリジン（`/cdn-cgi/zaraz/…`）なので CSP・COEP は変えていない。Zaraz が GA4 に送るのは Cloudflare のサーバーからで、ブラウザは Google に直接つながない。
 - `sw.js` は `/cdn-cgi/` をキャッシュしない（Zaraz のスクリプトはリクエストごとに作られる）。
 
-**楽譜の内容（タイトル・ファイル名・音符・画像・エラーの本文）は送らない。** イベントを足すときもこれを守り、プライバシーの説明（`scripts/pages/privacy.mjs`、`index.html` の `privacy.body`、README）に書いた範囲に収める。範囲を広げるときは説明も同じ PR で直す。
+**楽譜の内容（タイトル・ファイル名・音符・画像・エラーの本文）は送らない。** イベントを足すときもこれを守り、プライバシーの説明（`ktkwmr/ktkwmr.com` の `scripts/pages/app-notes.mjs`、`index.html` の `privacy.body`、README）に書いた範囲に収める。範囲を広げるときは説明も同じ PR で直す。
 利用者が名前を付けたもの（曲・セット・トラックなど）が選択肢になる `<select>` には `data-track-value="off"` を付ける（変えたことだけを送り、値は送らない）。文字の入力欄の中身は送らない。
 
 ## イベント

@@ -46,6 +46,7 @@ const pitch = (lang, m) => { const n = noteName(lang, m).split(lang === "ja" ? "
 export default {
   slug: "transposing-for-saxophone",
   published: "2026-12-30",
+  modified: "2026-12-30",
   en: {
     title: "How to Transpose Piano and Vocal Music for Alto and Tenor Saxophone",
     heading: "How to transpose piano and vocal music for saxophone",
