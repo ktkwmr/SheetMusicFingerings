@@ -9,6 +9,25 @@ export const PUBLISHED = "2026-12-23";
 
 export const pagePath = (lang, slug) => APP_PATH[lang] + slug + "/";
 
+// One About page and one privacy policy cover every app on ktkwmr.com (ktkwmr/ktkwmr.com, scripts/pages/about.mjs and
+// privacy.mjs). What is particular to this app is in its app-notes.mjs, shown under #sheetmusicfingerings.
+export const ABOUT_PATH = { en: "/about/", ja: "/ja/about/" };
+export const PRIVACY_PATH = { en: "/privacy/#sheetmusicfingerings", ja: "/ja/privacy/#sheetmusicfingerings" };
+const INFO_NAV = { en: ["About", "Privacy policy"], ja: ["運営者情報", "プライバシーポリシー"] };
+
+// Under the title of every article: who checked it, and when it last changed (`modified` of the page)
+const BYLINE = {
+  en: (date) => `Edited and checked by <a href="${ABOUT_PATH.en}">ktkwmr</a>, a software engineer who sings, plays guitar, and writes songs · Updated ${date}`,
+  ja: (date) => `編集・確認：<a href="${ABOUT_PATH.ja}">ktkwmr</a>（歌・ギター・作曲をするソフトウェアエンジニア） · 更新日：${date}`,
+};
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+function byline(lang, page) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(page.modified || "")) throw new Error(`scripts/pages/${page.slug}.mjs: set modified to the date of the last change`);
+  const [y, m, d] = page.modified.split("-").map(Number);
+  const text = lang === "en" ? `${MONTHS[m - 1]} ${d}, ${y}` : `${y}年${m}月${d}日`;
+  return `      <p class="byline">${BYLINE[lang](`<time datetime="${page.modified}">${text}</time>`)}</p>\n`;
+}
+
 // A table that may be wider than a phone screen: edge shadows plus a hint shown on phones
 export const wideTable = (lang, table) =>
   `<p class="scroll-hint" aria-hidden="true">${UI[lang].scrollHint}</p>
@@ -27,8 +46,8 @@ const UI = {
     scrollHint: "Scroll the table sideways →",
     openApp: "Open the app",
     guides: "Guides",
-    cta: "Hear your sheet music",
-    ctaBody: "Take a photo of a score or open an image or PDF, and play it with a cursor that follows the staff. Free, no sign-up, and your music stays on your device.",
+    cta: "Get the fingerings for your own music",
+    ctaBody: "Take a photo of a score or open an image or PDF, and every note gets its recorder or saxophone fingering. Free, no sign-up, and your music stays on your device.",
     footer: "Sheet Music Fingerings · © 2026 ktkwmr",
     source: "Source code on GitHub",
     cookies: "Cookie settings",
@@ -43,8 +62,8 @@ const UI = {
     scrollHint: "表は横にスクロールできます →",
     openApp: "アプリを開く",
     guides: "ガイド",
-    cta: "楽譜を音で確かめる",
-    ctaBody: "楽譜の写真や画像・PDFを読み取って、五線譜の上をカーソルが進みながら再生します。無料・登録不要、楽譜は端末の外に出ません。",
+    cta: "自分の楽譜に運指を付ける",
+    ctaBody: "楽譜の写真や画像・PDFを読み取って、すべての音符の下にリコーダー・サックスの運指図を付けます。無料・登録不要、楽譜は端末の外に出ません。",
     footer: "Sheet Music Fingerings · © 2026 ktkwmr",
     source: "GitHub のソースコード",
     cookies: "Cookie の設定",
@@ -90,6 +109,7 @@ const CSS = `
 
     main { max-width: 760px; margin: 0 auto; padding: 40px 16px 24px; }
     h1 { margin: 0 0 12px; font-size: 30px; line-height: 1.35; letter-spacing: -0.01em; }
+    .byline { margin: 0 0 20px; color: var(--subtle); font-size: 13px; line-height: 1.6; }
     .lead { margin: 0 0 32px; color: var(--muted); font-size: 17px; }
     h2 { margin: 48px 0 12px; padding-top: 8px; font-size: 22px; line-height: 1.4; }
     h3 { margin: 32px 0 8px; font-size: 18px; line-height: 1.5; }
@@ -170,6 +190,8 @@ const CSS = `
       table.stack tr { padding: 10px 12px; border-bottom: 1px solid var(--line); }
       table.stack tr:last-child { border-bottom: 0; }
       table.stack th, table.stack td { padding: 2px 0; border: 0; text-align: left; white-space: normal; position: static; background: none; }
+      table.stack tbody th { white-space: normal; }
+      table.stack.text tbody th { white-space: normal; }
       table.stack td:empty { display: none; }
       table.stack td[data-label]::before { content: attr(data-label) " "; color: var(--subtle); font-family: var(--sans); }
       main { padding-top: 28px; }
@@ -183,7 +205,7 @@ const CSS = `
     }`;
 
 // pages: [{ slug, [lang]: { nav } }] in footer order
-export function renderPage({ lang, page, pages, infoPages = [], body, jsonLd }) {
+export function renderPage({ lang, page, pages, body, jsonLd }) {
   const ui = UI[lang];
   const t = page[lang];
   const others = LANGS.filter((l) => l !== lang);
@@ -212,7 +234,7 @@ export function renderPage({ lang, page, pages, infoPages = [], body, jsonLd }) 
   <link rel="canonical" href="${url}" />
 ${LANGS.map((l) => `  <link rel="alternate" hreflang="${l}" href="${ORIGIN + pagePath(l, page.slug)}" />`).join("\n")}
   <link rel="alternate" hreflang="x-default" href="${enUrl}" />
-  <meta property="og:type" content="${page.info ? "website" : "article"}" />
+  <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Sheet Music Fingerings" />
   <meta property="og:title" content="${escapeHtml(t.title)}" />
   <meta property="og:description" content="${escapeHtml(t.description)}" />
@@ -226,7 +248,7 @@ ${others.map((l) => `  <meta property="og:locale:alternate" content="${UI[l].loc
   <script type="application/ld+json">
 ${JSON.stringify(jsonLd, null, 2).replace(/</g, "\\u003c").replace(/^/gm, "  ")}
   </script>
-  <style>${CSS}
+  <style>${CSS}${page.css || ""}
   </style>
   <!-- Usage analytics: Cloudflare Zaraz → Google Analytics 4, only after consent (see usage-events.js) -->
   <script src="/cdn-cgi/zaraz/i.js" referrerpolicy="origin"></script>
@@ -245,7 +267,7 @@ ${others.map((l) => `        <a class="lang" href="${pagePath(l, page.slug)}" hr
   <main>
     <article>
       <h1>${escapeHtml(t.heading || t.title)}</h1>
-${body.trim()}
+${byline(lang, page)}${body.trim()}
     </article>
     <aside class="cta">
       <h2>${ui.cta}</h2>
@@ -263,7 +285,8 @@ ${nav}
       </nav>
 ` : ""}      <p class="meta">
         <span>${ui.footer}</span>
-${infoPages.map((p) => `        <a href="${pagePath(lang, p.slug)}"${p.slug === page.slug ? ' aria-current="page"' : ""}>${escapeHtml(p[lang].nav)}</a>`).join("\n")}
+        <a href="${ABOUT_PATH[lang]}">${INFO_NAV[lang][0]}</a>
+        <a href="${PRIVACY_PATH[lang]}">${INFO_NAV[lang][1]}</a>
         <a href="#" class="cookie-settings">${ui.cookies}</a>
         <a href="https://github.com/ktkwmr/SheetMusicFingerings" rel="noopener">${ui.source}</a>
         <a href="https://github.com/ktkwmr/SheetMusicFingerings/issues" rel="noopener">${ui.feedback}</a>

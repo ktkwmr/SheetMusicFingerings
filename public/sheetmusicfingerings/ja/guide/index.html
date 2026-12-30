@@ -7,16 +7,16 @@
   <meta name="theme-color" content="#ffffff" />
   <link rel="icon" type="image/svg+xml" href="/sheetmusicfingerings/icons/icon.svg" />
   <link rel="apple-touch-icon" href="/sheetmusicfingerings/icons/apple-touch-icon.png" />
-  <title>楽譜にドレミを振る方法：写真を撮るだけで音名付きの楽譜に（使い方ガイド） | Sheet Music Fingerings</title>
-  <meta name="description" content="Sheet Music Fingerings の使い方を画面つきで解説。楽譜を写真に撮ると、すべての音符の下にドレミ（音名）を書きます。♯・♭ も反映。書き方の選び方、聴いて確かめる、間違いの直し方、印刷・画像保存・共有まで。" />
+  <title>楽譜の写真にリコーダー・サックスの運指を付ける方法（使い方ガイド） | Sheet Music Fingerings</title>
+  <meta name="description" content="Sheet Music Fingerings の使い方を画面つきで解説。楽譜を写真に撮ると、ソプラノ・アルトリコーダー、アルト・テナーサックスの運指図がすべての音符に付きます。替え指、音域外の「!」、サックス用の移調、間違いの直し方、印刷まで。" />
   <link rel="canonical" href="https://ktkwmr.com/sheetmusicfingerings/ja/guide/" />
   <link rel="alternate" hreflang="en" href="https://ktkwmr.com/sheetmusicfingerings/guide/" />
   <link rel="alternate" hreflang="ja" href="https://ktkwmr.com/sheetmusicfingerings/ja/guide/" />
   <link rel="alternate" hreflang="x-default" href="https://ktkwmr.com/sheetmusicfingerings/guide/" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Sheet Music Fingerings" />
-  <meta property="og:title" content="楽譜にドレミを振る方法：写真を撮るだけで音名付きの楽譜に（使い方ガイド）" />
-  <meta property="og:description" content="Sheet Music Fingerings の使い方を画面つきで解説。楽譜を写真に撮ると、すべての音符の下にドレミ（音名）を書きます。♯・♭ も反映。書き方の選び方、聴いて確かめる、間違いの直し方、印刷・画像保存・共有まで。" />
+  <meta property="og:title" content="楽譜の写真にリコーダー・サックスの運指を付ける方法（使い方ガイド）" />
+  <meta property="og:description" content="Sheet Music Fingerings の使い方を画面つきで解説。楽譜を写真に撮ると、ソプラノ・アルトリコーダー、アルト・テナーサックスの運指図がすべての音符に付きます。替え指、音域外の「!」、サックス用の移調、間違いの直し方、印刷まで。" />
   <meta property="og:locale" content="ja_JP" />
   <meta property="og:locale:alternate" content="en_US" />
   <meta property="og:url" content="https://ktkwmr.com/sheetmusicfingerings/ja/guide/" />
@@ -28,11 +28,12 @@
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "楽譜にドレミを振る方法（使い方ガイド）",
-    "description": "Sheet Music Fingerings の使い方を画面つきで解説。楽譜を写真に撮ると、すべての音符の下にドレミ（音名）を書きます。♯・♭ も反映。書き方の選び方、聴いて確かめる、間違いの直し方、印刷・画像保存・共有まで。",
+    "headline": "楽譜に運指を付ける方法（使い方ガイド）",
+    "description": "Sheet Music Fingerings の使い方を画面つきで解説。楽譜を写真に撮ると、ソプラノ・アルトリコーダー、アルト・テナーサックスの運指図がすべての音符に付きます。替え指、音域外の「!」、サックス用の移調、間違いの直し方、印刷まで。",
     "url": "https://ktkwmr.com/sheetmusicfingerings/ja/guide/",
     "inLanguage": "ja",
-    "datePublished": "2026-12-23",
+    "datePublished": "2026-12-30",
+    "dateModified": "2026-12-30",
     "author": {
       "@type": "Person",
       "name": "ktkwmr",
@@ -84,6 +85,7 @@
 
     main { max-width: 760px; margin: 0 auto; padding: 40px 16px 24px; }
     h1 { margin: 0 0 12px; font-size: 30px; line-height: 1.35; letter-spacing: -0.01em; }
+    .byline { margin: 0 0 20px; color: var(--subtle); font-size: 13px; line-height: 1.6; }
     .lead { margin: 0 0 32px; color: var(--muted); font-size: 17px; }
     h2 { margin: 48px 0 12px; padding-top: 8px; font-size: 22px; line-height: 1.4; }
     h3 { margin: 32px 0 8px; font-size: 18px; line-height: 1.5; }
@@ -164,6 +166,8 @@
       table.stack tr { padding: 10px 12px; border-bottom: 1px solid var(--line); }
       table.stack tr:last-child { border-bottom: 0; }
       table.stack th, table.stack td { padding: 2px 0; border: 0; text-align: left; white-space: normal; position: static; background: none; }
+      table.stack tbody th { white-space: normal; }
+      table.stack.text tbody th { white-space: normal; }
       table.stack td:empty { display: none; }
       table.stack td[data-label]::before { content: attr(data-label) " "; color: var(--subtle); font-family: var(--sans); }
       main { padding-top: 28px; }
@@ -192,18 +196,21 @@
   </header>
   <main>
     <article>
-      <h1>楽譜にドレミを振る方法（使い方ガイド）</h1>
-<p class="lead">Sheet Music Fingerings は、印刷された楽譜の写真・画像・PDF を読み取って、すべての音符の下に音名（ドレミ・C D E・Do Re Mi・도레미）を書くアプリです。調号や臨時記号の ♯・♭ も反映します。練習用に印刷したり、楽譜を読むのが苦手な人に送ったりできます。このガイドでは、画面を見ながら順に使い方を説明します。</p>
+      <h1>楽譜に運指を付ける方法（使い方ガイド）</h1>
+      <p class="byline">編集・確認：<a href="/ja/about/">ktkwmr</a>（歌・ギター・作曲をするソフトウェアエンジニア） · 更新日：<time datetime="2026-12-30">2026年12月30日</time></p>
+<p class="lead">Sheet Music Fingerings は、印刷された楽譜の写真・画像・PDF を読み取って、すべての音符の下に運指図を付けるアプリです。ソプラノリコーダー・アルトリコーダー・アルトサックス・テナーサックスに対応しています。画面を見ながら吹くことも、印刷することもできます。このガイドでは、画面を見ながら順に使い方を説明します。</p>
 
-<nav class="toc" aria-label="目次"><b>目次</b><ol>
+<nav class="toc" aria-label="目次"><b>目次</b><ol start="0">
   <li><a href="#need">必要なもの</a></li>
-  <li><a href="#sample">最初の画面</a></li>
+  <li><a href="#sample">楽器を選ぶ</a></li>
   <li><a href="#open">自分の楽譜を開く</a></li>
   <li><a href="#read">読み取りを待つ</a></li>
-  <li><a href="#names">音名の書き方を選ぶ</a></li>
+  <li><a href="#part">パートを選ぶ</a></li>
+  <li><a href="#fingerings">運指図の見方と替え指</a></li>
+  <li><a href="#sax">サックス：楽譜の種類を選ぶ</a></li>
+  <li><a href="#range">「!」が付いた音</a></li>
   <li><a href="#listen">聴いて確かめる</a></li>
   <li><a href="#edit">間違いを直す</a></li>
-  <li><a href="#transpose">移調する</a></li>
   <li><a href="#print">印刷・画像で保存・共有</a></li>
   <li><a href="#recent">最近の楽譜</a></li>
   <li><a href="#trouble">うまくいかないとき</a></li>
@@ -217,12 +224,13 @@
 </ul>
 <p>無料で、登録も要りません。読み取りはブラウザの中で行うので、楽譜がアップロードされることはありません。</p>
 
-<h2 id="sample">1. 最初の画面</h2>
+<h2 id="sample">1. 楽器を選ぶ</h2>
 <figure class="shot">
-  <a href="/sheetmusicfingerings/guide/img/app-start-ja.webp"><img src="/sheetmusicfingerings/guide/img/app-start-ja.webp" width="1280" height="800" alt="開いたときの画面。「ファイルを選ぶ」「写真を撮る」のある「楽譜を開く」パネルと、すべての音符にドレミが付いた見本の「歓喜の歌」" loading="lazy" decoding="async"></a>
-  <figcaption>最初の画面。見本の楽譜が表示されています。</figcaption>
+  <a href="/sheetmusicfingerings/guide/img/app-start-ja.webp"><img src="/sheetmusicfingerings/guide/img/app-start-ja.webp" width="1280" height="800" alt="開いたときの画面。左に「楽譜を開く」パネル、右に見本の「きらきら星」。すべての音符の下にリコーダーの運指図があり、楽譜の上で楽器を選べる" loading="lazy" decoding="async"></a>
+  <figcaption>最初の画面。見本の楽譜が表示されています。楽器は楽譜の上で選びます。</figcaption>
 </figure>
-<p>楽譜を開いていないときは、見本の「歓喜の歌」を、すべての音符にドレミが付いた状態で表示します。自分の楽譜で試す前に、どんなふうになるかを見られます。ダウンロードは要りません。自分の楽譜を開くと入れ替わり、見本は「最近の楽譜」には残りません。</p>
+<p>楽譜を開いていないときは、見本の「きらきら星」を運指付きで表示します。楽譜の上で<b>ソプラノリコーダー</b>・<b>アルトリコーダー</b>・<b>アルトサックス</b>・<b>テナーサックス</b>を選ぶと、運指図がすぐに切り替わります。選んだ楽器は次に開いたときも残っています。</p>
+<p>ソプラノリコーダーは、<b>バロック式（イギリス式）</b>か<b>ジャーマン式（ドイツ式）</b>かも選びます。ファなどの指がちがいます。どちらか分からないときは、<a href="/sheetmusicfingerings/ja/soprano-recorder-fingering-chart/">バロック式とジャーマン式の見分け方</a>をご覧ください。</p>
 
 <h2 id="open">2. 自分の楽譜を開く</h2>
 <p>楽譜の開き方は 3 つあります。</p>
@@ -245,55 +253,72 @@
 </figure>
 <p>アプリは五線と音符の位置を見つけ、段ごとに音符を読み取ります。端末の性能と段の数によって、1 ページ 10〜60 秒ほどかかります。初回は、その前にエンジンのダウンロードが入ります。途中で「キャンセル」もできます。</p>
 
-<h2 id="names">4. 音名の書き方を選ぶ</h2>
+<h2 id="part">4. パートを選ぶ</h2>
 <figure class="shot">
-  <a href="/sheetmusicfingerings/guide/img/app-names-ja.webp"><img src="/sheetmusicfingerings/guide/img/app-names-ja.webp" width="1280" height="800" alt="写真から読み取った楽譜。すべての音符の下にドレミが書かれ、上に「音名」の選択がある" loading="lazy" decoding="async"></a>
-  <figcaption>音名付きの楽譜。上で書き方を選べます。</figcaption>
+  <a href="/sheetmusicfingerings/guide/img/app-part-ja.webp"><img src="/sheetmusicfingerings/guide/img/app-part-ja.webp" width="1280" height="800" alt="ピアノの楽譜を開いたところ。楽譜の上に「どのパートを吹きますか？」とパートごとのボタンがある" loading="lazy" decoding="async"></a>
+  <figcaption>パートが 2 つある楽譜。選んだパートだけが表示されます。</figcaption>
 </figure>
-<p>読み取りが終わると、すべての音符の下に音名を書いた楽譜が表示されます。</p>
-<ul>
-  <li><b>調号</b>と<b>臨時記号</b>の ♯・♭ を反映します。ト長調の楽譜なら、ファはすべて「ファ♯」です。<a href="/notenamer/ja/sharps-and-flats/">♯・♭と調号の読み方</a>もご覧ください。</li>
-  <li><b>和音</b>は 1 音だけ表示します。一番上の音か、一番下の音かを楽譜の上で選べます。</li>
-  <li><b>タイ</b>でつながった後ろの音（同じ音をのばしているだけ）と休符には書きません。</li>
-  <li><b>パートが複数ある楽譜</b>（ピアノ譜の右手・左手など）では、吹くパートを選びます。選んだパートだけを表示・再生します。</li>
-</ul>
-<p>楽譜の上の<b>音名</b>で書き方を選べます。C がいつもドの音名（ドレミ（カタカナ）・C D E・Do Re Mi・도레미・ドイツ式・До Ре Ми）と、調の主音をドにする書き方（ドレミの移動ド・Do Re Mi の移動ド・数字譜・インドの Sa Re Ga）があります。選んだ書き方は次に開いたときも残っています。書き方の違いは<a href="/notenamer/ja/note-name-chart/">音名の対応表</a>をご覧ください。</p>
+<p>ピアノ譜の右手・左手や、合奏の楽譜のようにパートが複数あるときは、「<b>どのパートを吹きますか？</b>」と聞きます。選んだパートだけを表示・再生します。あとから変えるときは、<b>パート</b>の横の<b>変更</b>を押します。</p>
+<p>リコーダーやサックスは一度に 1 つの音しか出せないので、<b>和音</b>は 1 音だけを表示します。楽譜の上に、和音が何か所あるかを示し、一番上の音か一番下の音かを切り替えられます。</p>
 
-<h2 id="listen">5. 聴いて確かめる</h2>
-<p>読み取りには間違いが含まれることがあり、音符を読み違えると音名も違ってしまいます。▶ を押すと、青いカーソルが五線の上を進みながら音が鳴ります。音の高さやリズムの間違いは、見るより聴くほうが見つけやすいものです。❚❚ で一時停止、■ で止めて最初に戻り、音符をクリックするとカーソルがそこに移ります。テンポは −5／+5、数字、スライダーで変えられます。</p>
-
-<h2 id="edit">6. 間違いを直す</h2>
+<h2 id="fingerings">5. 運指図の見方と替え指</h2>
 <figure class="shot">
-  <a href="/sheetmusicfingerings/guide/img/app-edit-ja.webp"><img src="/sheetmusicfingerings/guide/img/app-edit-ja.webp" width="1280" height="800" alt="編集画面。上段の音符が黒い四角でピアノロールに並び、4 小節目が「!」付きで色づけされている" loading="lazy" decoding="async"></a>
+  <a href="/sheetmusicfingerings/guide/img/app-fingerings-ja.webp"><img src="/sheetmusicfingerings/guide/img/app-fingerings-ja.webp" width="1280" height="800" alt="写真から読み取った楽譜。すべての音符の下に運指図と音名がある" loading="lazy" decoding="async"></a>
+  <figcaption>運指付きの楽譜。黒がふさぐ（押す）ところです。</figcaption>
+</figure>
+<p><b>黒</b>はふさぐ穴・押すキー、<b>白</b>はあける穴・離すキーです。リコーダーの穴が半分だけ黒いときは、少しだけあけます。休符と、タイでつながった後ろの音には図を付けません。調号の ♯・♭ も反映しています。</p>
+<p>運指図を押すと、大きな図と、使う指の説明が出ます。</p>
+<figure class="shot phone">
+  <a href="/sheetmusicfingerings/guide/img/app-detail-ja.webp"><img src="/sheetmusicfingerings/guide/img/app-detail-ja.webp" width="630" height="741" alt="1 つの音の画面。ふつうの運指の大きな図と、その隣に替え指の図、使う指の説明がある" loading="lazy" decoding="async"></a>
+  <figcaption>音の詳細。替え指があるときは、ここで選べます。</figcaption>
+</figure>
+<p><b>替え指</b>のある音では、使う運指を選べます。選んだ運指は、その楽譜の同じ高さの音すべてに使い、印刷にも反映します。全部の音の一覧は、<a href="/sheetmusicfingerings/ja/soprano-recorder-fingering-chart/">ソプラノリコーダー</a>・<a href="/sheetmusicfingerings/ja/alto-recorder-fingering-chart/">アルトリコーダー</a>・<a href="/sheetmusicfingerings/ja/saxophone-fingering-chart/">サックス</a>の運指表をご覧ください。</p>
+<p>音名の書き方は、楽譜の上の<b>音名</b>で選べます。ドレミ・C D E・Do Re Mi などのほか、移動ドのように調に合わせた書き方もあります。</p>
+
+<h2 id="sax">6. サックス：楽譜の種類を選ぶ</h2>
+<figure class="shot">
+  <a href="/sheetmusicfingerings/guide/img/app-sax-ja.webp"><img src="/sheetmusicfingerings/guide/img/app-sax-ja.webp" width="1280" height="800" alt="アルトサックスを選び、「楽譜の種類」を「ピアノ・歌などの楽譜」にした画面。楽譜が別の調に書き直され、サックスの運指図が付いている" loading="lazy" decoding="async"></a>
+  <figcaption>ヘ長調の曲を、アルトサックス用にニ長調に書き直したところ。</figcaption>
+</figure>
+<p>サックスは、楽譜に書いた音より低く鳴る楽器です。<b>楽譜の種類</b>で、開いた楽譜がどちらかを選んでください。</p>
+<ul>
+  <li><b>サックス用の楽譜</b>：はじめからサックスのために書かれた楽譜です。音符はそのままです。</li>
+  <li><b>ピアノ・歌などの楽譜</b>：サックスで吹いたときに元と同じ高さで鳴るように書き直します。ピアノの伴奏や歌と合います。</li>
+</ul>
+<p>移調の情報が入った MusicXML ファイルは、自動で合わせます。くわしくは<a href="/sheetmusicfingerings/ja/transposing-for-saxophone/">ピアノ・歌の楽譜をサックス用に移調する方法</a>をご覧ください。</p>
+<p>ほかの高さに動かしたいときは、テンポの下の<b>移調</b>の −／+ を使います（上下 1 オクターブまで）。運指図も一緒に変わります。</p>
+
+<h2 id="range">7. 「!」が付いた音</h2>
+<p>赤い <b>!</b> と「低すぎ」「高すぎ」は、その楽器では出せない高さの音です。楽譜の上の<b>1オクターブ上げる</b>・<b>1オクターブ下げる</b>を押すと、曲全体が動きます。それでも減らないときは、ほかのパートか、ほかの楽器を選んでください。音符の読み間違いで「!」になっていることもあります。</p>
+
+<h2 id="listen">8. 聴いて確かめる</h2>
+<p>読み取りには間違いが含まれることがあり、音符を読み違えると運指も違ってしまいます。▶ を押すと、青いカーソルが五線の上を進みながら音が鳴ります。音の高さやリズムの間違いは、見るより聴くほうが見つけやすいものです。❚❚ で一時停止、■ で止めて最初に戻り、音符をクリックするとカーソルがそこに移ります。テンポは −5／+5、数字、スライダーで変えられます。<b>メトロノーム</b>や<b>カウントイン</b>を付けて、一緒に吹くこともできます。鳴るのは、その楽器で実際に出る高さです。ソプラノリコーダーは楽譜より 1 オクターブ高く、サックスは低く鳴ります。</p>
+
+<h2 id="edit">9. 間違いを直す</h2>
+<figure class="shot">
+  <a href="/sheetmusicfingerings/guide/img/app-edit-ja.webp"><img src="/sheetmusicfingerings/guide/img/app-edit-ja.webp" width="1280" height="800" alt="編集画面。音符が黒い四角でピアノロールに並び、4 小節目が「!」付きで色づけされている" loading="lazy" decoding="async"></a>
   <figcaption>編集画面。拍の合計が合わなかった小節には「!」が付きます。</figcaption>
 </figure>
-<p><b>編集</b>に切り替えると、音符がピアノロールの上の四角で表示されます。上下が音の高さ、左右が時間です。四角をドラッグで移動、右端をドラッグで長さを変更、空いている所をクリックで追加、右クリック（または <kbd>Delete</kbd>）で削除できます。<b>!</b> の付いた小節は、読み取ったときに拍の数が合わなかった小節なので、そこから確かめてください。<b>楽譜</b>に戻ると、直した内容で五線譜と音名を描き直します。<a href="/sheetmusicplayer/ja/fix-errors/">読み取りミスの見つけ方と直し方</a>もご覧ください。</p>
+<p><b>編集</b>に切り替えると、音符がピアノロールの上の四角で表示されます。上下が音の高さ、左右が時間です。四角をドラッグで移動、右端をドラッグで長さを変更、空いている所をクリックで追加、右クリック（または <kbd>Delete</kbd>）で削除できます。<b>!</b> の付いた小節は、読み取ったときに拍の数が合わなかった小節なので、そこから確かめてください。<b>楽譜</b>に戻ると、直した内容で五線譜と運指図を描き直します。<a href="/sheetmusicplayer/ja/fix-errors/">読み取りミスの見つけ方と直し方</a>もご覧ください。</p>
 
-<h2 id="transpose">7. 移調する</h2>
+<h2 id="print">10. 印刷・画像で保存・共有</h2>
 <figure class="shot">
-  <a href="/sheetmusicfingerings/guide/img/app-practice-ja.webp"><img src="/sheetmusicfingerings/guide/img/app-practice-ja.webp" width="1280" height="800" alt="移調 +2 にした画面。調号が ♯ 2 つになり、音名にファ♯ やド♯ がある" loading="lazy" decoding="async"></a>
-  <figcaption>半音 2 つ上に移調したところ。音名も新しい調に合わせて変わります。</figcaption>
-</figure>
-<p>テンポの下の<b>移調</b>の −／+ で、半音ずつ（上下 1 オクターブまで）移調できます。調号も変わり、音名は移調した高さで書き直します。隣には<b>メトロノーム</b>と<b>カウントイン</b>もあります。</p>
-
-<h2 id="print">8. 印刷・画像で保存・共有</h2>
-<figure class="shot">
-  <a href="/sheetmusicfingerings/guide/img/app-actions-ja.webp"><img src="/sheetmusicfingerings/guide/img/app-actions-ja.webp" width="1280" height="800" alt="楽譜の下の大きな 3 つのボタン（印刷、画像を保存、共有）と、その下の「MusicXML（音名入り）で保存」と「Sheet Music Fingerings で作成」のチェック" loading="lazy" decoding="async"></a>
+  <a href="/sheetmusicfingerings/guide/img/app-actions-ja.webp"><img src="/sheetmusicfingerings/guide/img/app-actions-ja.webp" width="1431" height="584" alt="楽譜の下の大きな 3 つのボタン（印刷、画像を保存、共有）と、その下の「MusicXML（音名入り）で保存」と「Sheet Music Fingerings で作成」のチェック" loading="lazy" decoding="async"></a>
   <figcaption>楽譜の下の「印刷」「画像を保存」「共有」。</figcaption>
 </figure>
-<p>楽譜の下の 3 つのボタンで、音名付きの楽譜を A4 のページにします。</p>
+<p>楽譜の下の 3 つのボタンで、運指付きの楽譜を A4 のページにします。</p>
 <ul>
   <li><b>印刷</b>：ページだけを印刷します（ボタン類は印刷されません）。PDF にするときは、印刷画面で「PDF に保存」を選んでください。</li>
   <li><b>画像を保存</b>：ページごとに PNG 画像で保存します。</li>
   <li><b>共有</b>：スマホの共有メニュー（LINE・メッセージ・メールなど）でページの画像を送ります。もう一度押すよう案内が出たら、もう一度「共有」を押してください。画像を共有できないブラウザでは、画像を保存してからアプリのリンクを共有（またはコピー）します。</li>
 </ul>
 <figure class="shot">
-  <a href="/sheetmusicfingerings/guide/img/page-ja.webp"><img src="/sheetmusicfingerings/guide/img/page-ja.webp" width="700" height="990" alt="A4 のページ。タイトル「歓喜の歌」、2 段の楽譜のすべての音符の下にドレミ、いちばん下に小さな文字" loading="lazy" decoding="async"></a>
+  <a href="/sheetmusicfingerings/guide/img/page-ja.webp"><img src="/sheetmusicfingerings/guide/img/page-ja.webp" width="700" height="990" alt="A4 のページ。タイトル「きらきら星」、すべての音符の下に運指図、いちばん下に小さな文字" loading="lazy" decoding="async"></a>
   <figcaption>保存したページ。いちばん下にタイトルと「Sheet Music Fingerings で作成」が入ります。</figcaption>
 </figure>
-<p>各ページのいちばん下には、タイトルと「Sheet Music Fingerings で作成」を小さく入れています（画像を受け取った人がアプリにたどり着けるように）。アプリ名を入れたくないときは、ボタンの下の<b>印刷・保存するページの下に「Sheet Music Fingerings で作成」と入れる</b>のチェックを外してください。その隣の <b>MusicXML（音名入り）で保存</b>は、音名を歌詞として入れた楽譜のファイルで、MuseScore などの楽譜ソフトで開けます。</p>
+<p>各ページのいちばん下には、タイトルと「Sheet Music Fingerings で作成」を小さく入れています（画像を受け取った人がアプリにたどり着けるように）。アプリ名を入れたくないときは、ボタンの下の<b>印刷・保存するページの下に「Sheet Music Fingerings で作成」と入れる</b>のチェックを外してください。その隣の <b>MusicXML（音名入り）で保存</b>は、音名を歌詞として入れた、MuseScore などの楽譜ソフト向けのファイルです。運指図は入りません。</p>
 
-<h2 id="recent">9. 最近の楽譜</h2>
+<h2 id="recent">11. 最近の楽譜</h2>
 <p>楽譜の上には、タイトルを表示します。MusicXML に書かれたタイトルか、なければ読み取った日時です。クリックすると名前を変えられ、印刷するページにもこのタイトルが入ります。最近開いた 10 曲はブラウザに保存され、<b>最近の楽譜</b>から開き直せます。<b>履歴を消去</b>で一覧を消し、<b>クリア</b>で開いている楽譜を消します。</p>
 
 <h2 id="trouble">うまくいかないとき</h2>
@@ -304,7 +329,8 @@
 <tr><th scope="row">「このブラウザでは読み取りエンジンを動かせません」</th><td>iPhone を iOS 27.2 以降に更新して Safari で開くか、Android か PC の最新の Chrome（PC は Edge も可）で開いてください。</td></tr>
 <tr><th scope="row">「五線や音符が見つかりませんでした」</th><td>ページ全体が入り、画面の大部分を楽譜が占める、はっきりした写真かスキャンでお試しください。</td></tr>
 <tr><th scope="row">「ブラウザのメモリが足りなくなりました」</th><td>ほかのタブを閉じるか、一度に読むページを減らしてください。</td></tr>
-<tr><th scope="row">音名がどれも ♯・♭ の分だけずれている</th><td>調号を読み違えた可能性があります。最初の段を元の楽譜と見比べてください（<a href="/sheetmusicplayer/ja/fix-errors/">読み取りミスの直し方</a>）。</td></tr>
+<tr><th scope="row">同じ音の運指がどこも違う</th><td>調号を読み違えた可能性があります。最初の段を元の楽譜と見比べてください（<a href="/sheetmusicplayer/ja/fix-errors/">読み取りミスの直し方</a>）。</td></tr>
+<tr><th scope="row">サックスで吹くとピアノと音が合わない</th><td><a href="#sax">楽譜の種類</a>を確かめてください。ピアノや歌の楽譜なら「ピアノ・歌などの楽譜」を選びます。</td></tr>
 <tr><th scope="row">「共有」で画像が送れない</th><td>もう一度「共有」を押してください。リンクしか共有できないブラウザでは、画像はダウンロードフォルダに保存されます。</td></tr>
 </tbody>
 </table>
@@ -312,8 +338,8 @@
 <p>ほかの疑問は<a href="/sheetmusicfingerings/ja/faq/">よくある質問</a>にまとめています。</p>
     </article>
     <aside class="cta">
-      <h2>楽譜を音で確かめる</h2>
-      <p>楽譜の写真や画像・PDFを読み取って、五線譜の上をカーソルが進みながら再生します。無料・登録不要、楽譜は端末の外に出ません。</p>
+      <h2>自分の楽譜に運指を付ける</h2>
+      <p>楽譜の写真や画像・PDFを読み取って、すべての音符の下にリコーダー・サックスの運指図を付けます。無料・登録不要、楽譜は端末の外に出ません。</p>
       <a class="btn" href="/sheetmusicfingerings/ja/">アプリを開く</a>
     </aside>
   </main>
@@ -323,13 +349,17 @@
         <h2 id="guides-title">ガイド</h2>
         <ul>
           <li><a href="/sheetmusicfingerings/ja/guide/" aria-current="page">使い方ガイド</a></li>
+          <li><a href="/sheetmusicfingerings/ja/soprano-recorder-fingering-chart/">ソプラノリコーダーの運指表</a></li>
+          <li><a href="/sheetmusicfingerings/ja/alto-recorder-fingering-chart/">アルトリコーダーの運指表</a></li>
+          <li><a href="/sheetmusicfingerings/ja/saxophone-fingering-chart/">サックスの運指表</a></li>
+          <li><a href="/sheetmusicfingerings/ja/transposing-for-saxophone/">サックス用に移調する方法</a></li>
           <li><a href="/sheetmusicfingerings/ja/faq/">よくある質問</a></li>
         </ul>
       </nav>
       <p class="meta">
         <span>Sheet Music Fingerings · © 2026 ktkwmr</span>
-        <a href="/sheetmusicfingerings/ja/about/">運営者情報</a>
-        <a href="/sheetmusicfingerings/ja/privacy/">プライバシーポリシー</a>
+        <a href="/ja/about/">運営者情報</a>
+        <a href="/ja/privacy/#sheetmusicfingerings">プライバシーポリシー</a>
         <a href="#" class="cookie-settings">Cookie の設定</a>
         <a href="https://github.com/ktkwmr/SheetMusicFingerings" rel="noopener">GitHub のソースコード</a>
         <a href="https://github.com/ktkwmr/SheetMusicFingerings/issues" rel="noopener">ご意見・ご質問</a>

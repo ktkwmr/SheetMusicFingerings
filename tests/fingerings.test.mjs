@@ -131,3 +131,37 @@ test("every alternate uses known holes and keys, and can be described and drawn"
     assert.equal(FG.picture(chart.kind, f, 190).querySelectorAll(".fingering").length, 1);
   }
 });
+
+// ---------- The fingering chart articles (scripts/pages/*-fingering-chart.mjs) ----------
+test("the articles show every note once, with the fingering of the data", () => {
+  const PAGES = {
+    "soprano-recorder-fingering-chart": ["recorder-c-baroque", "recorder-c-german"],
+    "alto-recorder-fingering-chart": ["recorder-f-baroque"],
+    "saxophone-fingering-chart": ["sax"],
+  };
+  for (const [slug, ids] of Object.entries(PAGES)) for (const lang of ["en", "ja"]) {
+    const doc = new window.DOMParser().parseFromString(read(`public/sheetmusicfingerings/${lang === "ja" ? "ja/" : ""}${slug}/index.html`), "text/html");
+    const notes = data.charts[ids[0]].notes;
+    assert.equal(doc.querySelectorAll(".fing li[id]").length, Object.keys(notes).length, slug);
+    for (const midi in notes) {
+      const card = doc.getElementById(notes[midi].note.toLowerCase().replace("#", "s"));
+      ids.forEach((id, i) => {
+        const box = card.querySelector(i ? ".ways.second, .ways:not(.first)" : ".ways:not(.second)");
+        const want = FG.fingeringsOf(data.charts[id], midi).map((f) => FG.describe(data.charts[id].kind, f, lang));
+        assert.deepEqual([...box.querySelectorAll("small")].map((e) => e.textContent), want, `${slug} ${lang} ${id} ${notes[midi].note}`);
+        // The picture has as many black holes / keys as the app's own
+        const black = (e) => e.querySelectorAll('[fill="#111"]').length;
+        assert.deepEqual([...box.querySelectorAll("svg")].map(black), FG.fingeringsOf(data.charts[id], midi).map((f) => black(FG.picture(data.charts[id].kind, f, 100))), slug + notes[midi].note);
+      });
+    }
+  }
+});
+
+test("the app's footer lists every article", () => {
+  const slugs = JSON.parse(/const PAGES = (\[[^\]]*\])/.exec(read("scripts/build-pages.mjs"))[1]);
+  for (const [file, base] of [["index.html", "/sheetmusicfingerings/"], ["ja/index.html", "/sheetmusicfingerings/ja/"]]) {
+    const doc = new window.DOMParser().parseFromString(read("public/sheetmusicfingerings/" + file), "text/html");
+    const links = [...doc.querySelectorAll(".site-foot nav a")].map((a) => a.getAttribute("href"));
+    for (const slug of slugs) assert.ok(links.includes(base + slug + "/"), file + " " + slug);
+  }
+});

@@ -2,8 +2,9 @@
 // Makes the pictures used by the guide article (scripts/pages/guide.mjs):
 //   public/sheetmusicfingerings/guide/img/*.webp   screenshots of the app (en / ja) and a printed page
 //
-// The sample score is "Ode to Joy" (Beethoven, public domain, scripts/sample-score.mjs), drawn with the app's own
-// copy of OpenSheetMusicDisplay, then read by the app like a user's photo.
+// The sample score is "Twinkle, Twinkle, Little Star" (scripts/sample-score.mjs), drawn with the app's own copy of
+// OpenSheetMusicDisplay, then read by the app like a user's photo. The picture of the part choice uses "Ode to
+// Joy" (piano, two staves), opened as MusicXML. Both are in the public domain.
 //
 // Requires Playwright (see scripts/render-og-image.mjs) and the app running with its headers:
 //   npx wrangler dev            (in another terminal)
@@ -21,16 +22,16 @@ const { chromium } = await import("playwright").catch(() => import("playwright-c
 const arg = (name, def) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : def; };
 const BASE = arg("--base", "http://127.0.0.1:8787").replace(/\/$/, "") + "/sheetmusicfingerings/";
 const LANGS = arg("--lang", "en,ja").split(",");
-// For each language: the page, the default note names, the sample's file name, and the status texts to wait for
+// For each language: the page, the titles, and the sample's file name
 const L10N = {
-  en: { path: "?lang=en", system: "letter", base: "ode-to-joy", missing: "ode-to-joy-missing-note" },
-  ja: { path: "ja/", system: "katakana", base: "歓喜の歌", missing: "歓喜の歌（4小節目に抜け）" },
+  en: { path: "?lang=en", title: "Twinkle, Twinkle, Little Star", base: "twinkle", piano: "Ode to Joy" },
+  ja: { path: "ja/", title: "きらきら星", base: "きらきら星", piano: "歓喜の歌" },
 };
 const IMG = fileURLToPath(new URL("../public/sheetmusicfingerings/guide/img/", import.meta.url));
 mkdirSync(IMG, { recursive: true });
 
-// ---------- The sample score: Ode to Joy (scripts/sample-score.mjs) ----------
-import { sampleXml } from "./sample-score.mjs";
+// ---------- The sample scores (scripts/sample-score.mjs) ----------
+import { sampleXml, twinkleXml } from "./sample-score.mjs";
 
 // ---------- Comparing a reading with the original ----------
 const { window } = new JSDOM("");
@@ -100,7 +101,6 @@ const VARIANTS = {
   clean: "",
   // The phone held at an angle: the page is tilted by 10 degrees
   tilt: `g.fillStyle = "#6b6b6b"; g.fillRect(0, 0, W, H); g.translate(W / 2, H / 2); g.rotate(10 * Math.PI / 180); g.scale(0.85, 0.85); g.drawImage(img, -w / 2, -h / 2);`,
-
 };
 async function makeVariant(page, png, name) {
   const b64 = await page.evaluate(async ({ b64, code }) => {
@@ -149,83 +149,96 @@ const context = await browser.newContext({ viewport: { width: 1280, height: 800 
 const page = await context.newPage();
 page.on("pageerror", (e) => console.error("pageerror:", e.message));
 
-const xml = sampleXml();
-const sheet = await renderSheet(page, xml);
+const xml = twinkleXml();
+// Drawn before the app is opened: its service worker would answer the request for the __sheet page
+const sheets = {};
+for (const lang of LANGS) sheets[lang] = await renderSheet(page, twinkleXml({ title: L10N[lang].title }));
 
 // ---------- Screenshots of the app (in each language) ----------
 async function shots(lang) {
   const T = L10N[lang];
+  const sheet = sheets[lang];
   const app = await context.newPage();
+  app.on("pageerror", (e) => console.error("pageerror:", e.message));
   await app.goto(BASE + T.path);
   // Start empty: no saved score and no recent scores (the English run leaves some)
   await app.evaluate(() => new Promise((resolve) => { localStorage.clear(); const r = indexedDB.deleteDatabase("sheetmusicfingerings-history"); r.onsuccess = r.onerror = r.onblocked = () => resolve(); }));
   await app.reload();
-  await app.waitForSelector("#fileBtn");
-  // With nothing open, the app shows the sample (Ode to Joy) with its names
-  await app.waitForSelector("#namesBar:not([hidden])");
-  await app.waitForTimeout(600);
-  await app.mouse.move(0, 0);
-  await webp(app, await app.screenshot(), `app-start-${lang}.webp`, { width: 1280 });
+  const drawn = async () => { await app.waitForSelector("#score .fingering"); await app.waitForTimeout(1200); };
+  const save = async (name, options = {}) => { await app.mouse.move(0, 0); await webp(app, await app.screenshot(), `${name}-${lang}.webp`, { width: 1280, ...options }); };
+  // Scrolled so that the score with the choices above it fills the window
+  const toScore = async () => { await app.evaluate(() => { const el = document.getElementById("playerBar"); window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 70); }); await app.waitForTimeout(200); };
+  // With nothing open, the app shows the sample with its fingerings
+  await drawn();
+  await save("app-start");
 
   const photo = await makeVariant(page, sheet, "clean");
   // The list of files to read: two photos added, numbered in the order chosen
-  const base = T.base;
   await app.setInputFiles("#fileInput", [
-    { name: base + "-1.jpg", mimeType: "image/jpeg", buffer: photo },
-    { name: base + "-2.jpg", mimeType: "image/jpeg", buffer: await makeVariant(page, sheet, "tilt") },
+    { name: T.base + "-1.jpg", mimeType: "image/jpeg", buffer: photo },
+    { name: T.base + "-2.jpg", mimeType: "image/jpeg", buffer: await makeVariant(page, sheet, "tilt") },
   ]);
   await app.waitForFunction(() => document.querySelectorAll("#queueList li").length === 2);
-  await app.mouse.move(0, 0);
-  await webp(app, await app.screenshot(), `app-list-${lang}.webp`, { width: 1280 });
+  await save("app-list");
   await app.click("#queueClear");
 
-  const r = await readInApp(app, T.base + ".jpg", photo, "image/jpeg", async () => {
-    await webp(app, await app.screenshot(), `app-reading-${lang}.webp`, { width: 1280 });
-  });
+  const r = await readInApp(app, T.base + ".jpg", photo, "image/jpeg", () => save("app-reading"));
   if (r.error) throw new Error(lang + ": " + r.error);
-  console.log(lang, r.status, "tempo", r.bpm, r.tempoSource, compare(xml, r.xml));
+  const result = compare(xml, r.xml);
+  console.log(lang, r.status, "tempo", r.bpm, r.tempoSource, result);
+  // The articles must not show a wrong fingering
+  if (result.match !== 100) throw new Error(lang + ": the sample was not read correctly");
 
-  // The score with its names (the names bar above it), scrolled so the score fills the window
-  await app.evaluate(() => { const el = document.getElementById("playerBar"); window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 70); });
-  await app.mouse.move(0, 0);
-  await webp(app, await app.screenshot(), `app-names-${lang}.webp`, { width: 1280 });
+  await drawn();
+  await toScore();
+  await save("app-fingerings");
+
+  // A saxophone and a score that is not written for it
+  await app.click('[data-inst="alto-sax"]');
+  await app.click('[data-for="concert"]');
+  await drawn();
+  await toScore();
+  await save("app-sax");
+
+  // The details of a note with alternates (written B flat, in the score as it stands)
+  await app.click('[data-for="instrument"]');
+  await drawn();
+  await app.locator('#score .fingering[data-midi="70"]').first().click();
+  await app.waitForSelector("#fingDlg[open]");
+  await app.evaluate(() => { document.getElementById("fingDlg").style.borderRadius = "0"; }); // no dark corners
+  await app.waitForTimeout(300);
+  await webp(app, await app.locator("#fingDlg").screenshot(), `app-detail-${lang}.webp`);
+  await app.keyboard.press("Escape");
+  await app.click('[data-inst="soprano-recorder"]');
+  await drawn();
 
   // The buttons under the score: print / save image / share
   await app.locator("#actions").scrollIntoViewIfNeeded();
   const act = await app.locator("#actions").boundingBox();
   await webp(app, await app.screenshot({ clip: { x: act.x - 16, y: Math.max(0, act.y - 260), width: act.width + 32, height: act.height + 276 } }), `app-actions-${lang}.webp`);
 
-  // A printed page (the same pages as Save image)
+  // A saved page. The file as it stands, so that the page has the title and not the time of the reading
+  const open = async (name, content) => {
+    await app.evaluate(() => { document.getElementById("statusText").textContent = ""; window.scrollTo(0, 0); });
+    await app.setInputFiles("#fileInput", { name: name + ".musicxml", mimeType: "application/xml", buffer: Buffer.from(content) });
+    await app.waitForFunction(() => /MusicXML/.test(document.getElementById("statusText").textContent) && !document.getElementById("status").hidden);
+    await drawn();
+  };
+  await open(T.base, twinkleXml({ title: T.title }));
   const [dl] = await Promise.all([app.waitForEvent("download"), app.click("#actPng")]);
-  const pagePng = readFileSync(await dl.path());
-  await webp(page, pagePng, `page-${lang}.webp`, { width: 700 });
-  await app.goto(BASE + T.path); await app.waitForSelector("#fileBtn");
+  await webp(page, readFileSync(await dl.path()), `page-${lang}.webp`, { width: 700 });
 
-  // Transposed up 2 semitones (the buttons under the tempo): the names follow
-  await app.evaluate(() => window.scrollTo(0, 0));
-  await app.click("#trUp"); await app.click("#trUp");
-  await app.waitForTimeout(1200);
-  await app.evaluate(() => { const el = document.getElementById("playerBar"); window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 70); });
-  await app.mouse.move(0, 0);
-  await webp(app, await app.screenshot(), `app-practice-${lang}.webp`, { width: 1280 });
-  await app.click("#trDown"); await app.click("#trDown");
-  await app.waitForTimeout(800);
-  await app.evaluate(() => window.scrollTo(0, 0));
-
-  // The settings menu
-  await app.click("#settingsBtn");
-  await app.waitForTimeout(200);
-  await webp(app, await app.screenshot({ clip: { x: 880, y: 0, width: 400, height: 300 } }), `app-menu-${lang}.webp`);
-  await app.keyboard.press("Escape");
+  // The choice of the part
+  await open(T.piano, sampleXml({ title: T.piano }));
+  await app.waitForSelector("#pickPanel:not([hidden])");
+  await save("app-part");
 
   // The editor, with a score where one note of measure 4 is missing (as if the reading had missed it)
-  const broken = sampleXml({ drop: { measure: 3, note: 1 } });
-  await app.setInputFiles("#fileInput", { name: T.missing + ".musicxml", mimeType: "application/xml", buffer: Buffer.from(broken) });
-  await app.waitForFunction(() => /MusicXML/.test(document.getElementById("statusText").textContent) && !document.getElementById("status").hidden);
-  await app.waitForTimeout(800);
+  await open(T.base, twinkleXml({ title: T.title, drop: { measure: 3, note: 1 } }));
   await app.click("#modeEdit");
   await app.waitForTimeout(800);
-  await webp(app, await app.screenshot(), `app-edit-${lang}.webp`, { width: 1280 });
+  await toScore();
+  await save("app-edit");
   await app.close();
 }
 

@@ -2,8 +2,8 @@
 // twinkleXml: "Twinkle, Twinkle, Little Star" (French folk song), one voice, F4–D5: every instrument of the app
 //   can play it, and it has an F, where the Baroque and German recorders differ. build-pages.mjs writes it to
 //   public/sheetmusicfingerings/sample/twinkle*.musicxml, which the app shows when no score is open.
-// sampleXml: "Ode to Joy" (Beethoven), 16 measures, melody + simple bass on two staves. Only for the pictures
-//   in the articles (render-guide-images.mjs).
+// sampleXml: "Ode to Joy" (Beethoven), 16 measures, melody + simple bass on two staves. Only for the picture
+//   of the part choice in the guide (render-guide-images.mjs).
 export const DIV = 24; // divisions per quarter note
 export const STEPS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 // Melody: pitch + octave, duration in quarters
@@ -22,12 +22,11 @@ function noteXml(p, q, staff, chord) {
   const [type, dots] = TYPE[q];
   return `<note>${chord ? "<chord/>" : ""}<pitch><step>${p[0]}</step><octave>${p.slice(1)}</octave></pitch><duration>${q * DIV}</duration><voice>${staff === 1 ? 1 : 5}</voice><type>${type}</type>${"<dot/>".repeat(dots)}<stem>${staff === 1 ? (STEPS[p[0]] + 12 * +p.slice(1) >= 71 ? "down" : "up") : "down"}</stem><staff>${staff}</staff></note>`;
 }
-export function sampleXml({ title = "Ode to Joy", drop = null } = {}) {
+export function sampleXml({ title = "Ode to Joy" } = {}) {
   const measures = MELODY.map((line, i) => {
     const tokens = line.split(" ");
     let mel = "";
     for (let k = 0; k < tokens.length; k += 2) {
-      if (drop && drop.measure === i && drop.note === k / 2) continue;
       mel += noteXml(tokens[k], +tokens[k + 1], 1, false);
     }
     let bass = "";
@@ -57,12 +56,12 @@ const TWINKLE = [
   "C5 1 C5 1 B4 1 B4 1", "A4 1 A4 1 G4 2", "C5 1 C5 1 B4 1 B4 1", "A4 1 A4 1 G4 2",
   "F4 1 F4 1 C5 1 C5 1", "D5 1 D5 1 C5 2", "B4 1 B4 1 A4 1 A4 1", "G4 1 G4 1 F4 2",
 ];
-export function twinkleXml({ title = "Twinkle, Twinkle, Little Star" } = {}) {
+export function twinkleXml({ title = "Twinkle, Twinkle, Little Star", drop = null } = {}) {
   const measures = TWINKLE.map((line, i) => {
     const w = line.split(" ");
     let notes = "";
     // F major: every B is B flat
-    for (let k = 0; k < w.length; k += 2) notes += noteXml(w[k], +w[k + 1], 1, false).replace("<step>B</step>", "<step>B</step><alter>-1</alter>").replace("<staff>1</staff>", "");
+    for (let k = 0; k < w.length; k += 2) if (!drop || drop.measure !== i || drop.note !== k / 2) notes += noteXml(w[k], +w[k + 1], 1, false).replace("<step>B</step>", "<step>B</step><alter>-1</alter>").replace("<staff>1</staff>", "");
     const attrs = i === 0
       ? `<attributes><divisions>${DIV}</divisions><key><fifths>-1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
 <direction placement="above"><direction-type><words font-weight="bold">Andante</words></direction-type><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>96</per-minute></metronome></direction-type><sound tempo="96"/></direction>`
