@@ -5,9 +5,6 @@
 ## 運指の確認（公開のあとに、必要に応じて）
 運指図は演奏できる人の確認がまだ（2026-12-30、ユーザーの判断で公開を先にした）。間違いが見つかったら `docs/fingerings.json` を直す。見る点は `docs/article-review.md` の「2026-12-30」の表。
 
-## 関連アプリのリンク
-`ktkwmr/webapp-baseline` の `related-apps.json` に、このアプリの 2 本（`noteflash`・`sheetmusicplayer`）と、このアプリへのリンク元（1 つ目をたどると全アプリを一周する決まり）を足す PR。`sheetmusicharmonizer` もまだ載っていない。
-
 ## 読み取りで残っている間違い（2026-12-25 の五重奏の画像、ソプラニーノの段）
 - 4 小節目：3 連符の 8分 3 つをふつうの 8分と読み、`fixVoiceOverflow` が前の 8分休符を消す
 
