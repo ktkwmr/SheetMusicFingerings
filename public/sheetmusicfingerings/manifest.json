@@ -1,0 +1,16 @@
+{
+  "name": "Sheet Music Fingerings",
+  "short_name": "Fingerings",
+  "description": "Read sheet music from a photo, image, or PDF and get recorder and saxophone fingerings under the notes (in development). 楽譜の写真・画像・PDFを読み取り、音符の下にリコーダー・サックスの運指を付けるWebアプリ（開発中）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

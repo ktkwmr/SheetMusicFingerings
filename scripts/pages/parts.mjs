@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { escapeHtml, pagePath } from "./layout.mjs";
 
 // ---------- Values read from the app itself, so the articles never disagree with it ----------
-const APP = readFileSync(new URL("../../public/notenamer/index.html", import.meta.url), "utf8");
+const APP = readFileSync(new URL("../../public/sheetmusicfingerings/index.html", import.meta.url), "utf8");
 function appConst(name) {
   const m = APP.match(new RegExp(`const ${name} = (\\d+);`));
   if (!m) throw new Error(`index.html: const ${name} not found`);
@@ -25,8 +25,8 @@ export const BPM_RANGE = (() => {
 })();
 
 // ---------- Pictures (made by scripts/render-guide-images.mjs) ----------
-const IMG = "/notenamer/guide/img/";
-const SIZES = { app: [1280, 800], menu: [600, 450], sample: [900, 1273], photo: [360, 0] };
+const IMG = "/sheetmusicfingerings/guide/img/";
+const SIZES = { app: [1280, 800], menu: [600, 450] };
 
 // A screenshot of the app; name without the language, e.g. "app-start"
 export function shot(lang, name, alt, caption) {
@@ -44,8 +44,12 @@ export function image(file, w, h, alt, caption, cls = "shot") {
 </figure>`;
 }
 
-// Link to another article in the same language
-export const link = (lang, slug, text) => `<a href="${pagePath(lang, slug)}">${text}</a>`;
+// Articles that belong to another ktkwmr.com app with the same reading engine (or the same note names).
+// They are linked, not copied: near-identical pages on one domain hurt it (docs/handoff.md)
+const OTHER_APPS = { "photo-tips": "sheetmusicplayer", "fix-errors": "sheetmusicplayer", "note-name-chart": "notenamer", "sharps-and-flats": "notenamer" };
+// Link to an article in the same language
+export const link = (lang, slug, text) =>
+  `<a href="${OTHER_APPS[slug] ? `/${OTHER_APPS[slug]}/${lang === "en" ? "" : lang + "/"}${slug}/` : pagePath(lang, slug)}">${text}</a>`;
 
 // <pre> block: the text is used as it is (no indentation from the template literal)
 export const pre = (text) => `<pre><code>${escapeHtml(text.replace(/^\n+|\s+$/g, ""))}</code></pre>`;

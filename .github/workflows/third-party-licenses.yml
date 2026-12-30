@@ -1,7 +1,7 @@
 name: Update third-party licenses
 
 # Adds libraries newly loaded from a CDN in public/ to
-# public/notenamer/THIRD_PARTY_LICENSES.md and commits the change.
+# public/sheetmusicfingerings/THIRD_PARTY_LICENSES.md and commits the change.
 on:
   push:
     branches: [main]
@@ -38,6 +38,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/notenamer/THIRD_PARTY_LICENSES.md
+          git add public/sheetmusicfingerings/THIRD_PARTY_LICENSES.md
           git commit -m "THIRD_PARTY_LICENSES.md に新しいライブラリを追加"
           git push

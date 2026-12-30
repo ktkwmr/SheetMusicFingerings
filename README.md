@@ -1,17 +1,17 @@
-# Note Namer
+# Sheet Music Fingerings
 
-> **Under development (not published yet).** Copied from [ktkwmr/SheetMusicPlayer](https://github.com/ktkwmr/SheetMusicPlayer) at commit `c9bd5ee`; the plan and the steps are in [docs/handoff.md](docs/handoff.md).
-> **開発中（未公開）。** ktkwmr/SheetMusicPlayer のコミット `c9bd5ee` からコピーして作った。仕様と作業手順は [docs/handoff.md](docs/handoff.md)。
+> **Under development (not published yet).** Copied from [ktkwmr/NoteNamer](https://github.com/ktkwmr/NoteNamer) at commit `0c5c461`; the plan and the steps are in [docs/handoff.md](docs/handoff.md). For now the app writes note names; the fingering charts come next.
+> **開発中（未公開）。** ktkwmr/NoteNamer のコミット `0c5c461` からコピーして作った。仕様と作業手順は [docs/handoff.md](docs/handoff.md)。いまは音名だけを付ける。運指図はこのあと追加する。
 
-Take a photo of sheet music, and Note Namer writes the name under every note — C D E, Do Re Mi, ドレミ, or 도레미 — with the sharps and flats of the key signature and the accidentals. Print it on A4, save it as images, or share it.
+Take a photo of sheet music, and Sheet Music Fingerings will put a fingering chart for your instrument (soprano and alto recorder, alto and tenor saxophone) under every note. Print it on A4, save it as images, or share it.
 
-楽譜を写真に撮ると、すべての音符の下に音名（ドレミ・C D E・Do Re Mi・도레미）を書きます。調号や臨時記号の ♯・♭ も反映します。A4 に印刷したり、画像で保存・共有したりできます。
+楽譜を写真に撮ると、選んだ楽器（ソプラノ／アルトリコーダー、アルト／テナーサックス）の運指図をすべての音符の下に付けるアプリです。A4 に印刷したり、画像で保存・共有したりできます。
 
 Take a photo of sheet music, or open an image or PDF, and hear it. The app reads the notes with optical music recognition ([homr](https://github.com/liebharc/homr)) **inside your browser** and plays them back with a cursor that moves along the staff. The tempo starts at the marking found on the page and can be changed while it plays.
 
 楽譜を写真に撮るか、画像・PDFを開くと、その楽譜を再生できます。音符の読み取り（光学楽譜認識、[homr](https://github.com/liebharc/homr)）は**ブラウザの中で**行い、再生中は五線譜の上をカーソルが進みます。テンポは楽譜に書かれた値で始まり、再生中にも変えられます。
 
-**▶ https://ktkwmr.com/notenamer/** (日本語: https://ktkwmr.com/notenamer/ja/ · 한국어: https://ktkwmr.com/notenamer/ko/)
+**▶ https://ktkwmr.com/sheetmusicfingerings/** (日本語: https://ktkwmr.com/sheetmusicfingerings/ja/)
 
 > Tested on the latest Chrome and Edge on a computer, Safari on iPhone (iOS 27.2), and Chrome on Android. Newer Firefox and Safari on a Mac may also work but are untested (see [Requirements](#requirements--動作環境)).
 > 動作を確認しているのは PC の最新の Chrome・Edge、iPhone の Safari（iOS 27.2）、Android の Chrome です。新しい Firefox や Mac の Safari でも動く可能性がありますが、未確認です（[動作環境](#requirements--動作環境)）。
@@ -28,14 +28,14 @@ Take a photo of sheet music, or open an image or PDF, and hear it. The app reads
   OpenSheetMusicDisplay で楽譜を表示し、音（Web Audio API）に合わせて青いカーソルが五線の上を進む。▶／❚❚ で再生・一時停止、■ で止めて最初に戻る。音符をクリックでカーソルを移動（そこから再生）。テンポは −5／+5・数字・スライダーで、再生中でも変更可
 - **Note names** (`note-names.mjs`): written under every note as lyrics (the score display lays them out); chords stacked with the highest note on top; no name for rests or for a note tied from the one before. Choose the naming above the score: fixed (ドレミ / C D E / Do Re Mi / 도레미 / German C D E … H / До Ре Ми) or in the key (movable Do in ドレミ or Do Re Mi with Ti, Chinese numbered 1 2 3, Indian Sa Re Ga; the first note of the key signature's major key is Do, and key changes are followed); the names follow the transposition and the edits. When nothing is open, the sample Ode to Joy is shown with its names (no engine download; not saved)
   音名：すべての音符の下に歌詞として書く。和音は高い音を上に、休符とタイの後ろの音には書かない。書き方（固定：ドレミ・C D E・Do Re Mi・도레미・ドイツ式・До Ре Ми／調に合わせる：移動ド・数字譜・Sa Re Ga。調号の長調の主音がド、転調にも追従）を楽譜の上で選べ、移調や編集にも追従。楽譜を開いていないときは見本の歓喜の歌を表示（エンジンのダウンロードなし。保存しない）
-- **Print / image / share** (`export-pages.mjs`): the score with its names on A4 pages (title, page number, and a “Made with Note Namer” line that can be turned off); print (only the pages), save each page as a PNG, or share the images with Web Share; MusicXML with the names as lyrics
-  印刷・画像・共有：音名付きの楽譜を A4 のページにして（タイトル・ページ番号・消せる「Note Namer で作成」）、印刷（ページだけ）、ページごとの PNG 保存、Web Share で画像を共有。音名を歌詞として入れた MusicXML も保存できる
+- **Print / image / share** (`export-pages.mjs`): the score with its names on A4 pages (title, page number, and a “Made with Sheet Music Fingerings” line that can be turned off); print (only the pages), save each page as a PNG, or share the images with Web Share; MusicXML with the names as lyrics
+  印刷・画像・共有：音名付きの楽譜を A4 のページにして（タイトル・ページ番号・消せる「Sheet Music Fingerings で作成」）、印刷（ページだけ）、ページごとの PNG 保存、Web Share で画像を共有。音名を歌詞として入れた MusicXML も保存できる
 - **Practice mode**: metronome and one-measure count-in, transpose by semitones (±12; key signature and spelling follow)
   練習モード：メトロノームと 1 小節のカウントイン、半音ずつの移調（±12。調号と ♯・♭ の付け方も合わせる）
 - **Fix mistakes in a piano-roll editor** (“Edit”): each note is a box — drag to change its pitch and timing, drag its right edge for the length, click to add, right-click or Delete to remove, select several by dragging, add or delete measures, undo / redo. Measures whose beats did not add up when read are marked. Going back to “Score” rebuilds the MusicXML and redraws the staff (lyrics, slurs, and articulations are not kept after an edit)
   ピアノロールの編集画面（「編集」）で間違いを直せる。音符を四角で表し、ドラッグで音の高さとタイミング、右端で長さ、クリックで追加、右クリックか Delete で削除、ドラッグでまとめて選択、小節の追加・削除、元に戻す／やり直し。読み取り時に拍が合わなかった小節には印を付ける。「楽譜」に戻ると MusicXML を作り直して五線譜を描き直す（編集すると歌詞・スラー・アーティキュレーションは消える）
-- **Recent scores**: the last 10 scores are kept in the browser (IndexedDB) with their title (from the MusicXML, or the date and time; click to rename), tempo, and transposition. Installable PWA. English / Japanese / Korean UI (`/notenamer/ja/` is always Japanese and `/notenamer/ko/` always Korean; `?lang=en` / `?lang=ja` / `?lang=ko` override). In Korean, the default note names are 도레미. The articles and info pages are in English, Japanese, and Korean (`/notenamer/ko/<slug>/`)
-  最近の楽譜：最近開いた 10 曲を、タイトル（MusicXML から、なければ日時。クリックで変更）・テンポ・移調と一緒にブラウザ（IndexedDB）に保存。ホーム画面に追加可能。英語・日本語・韓国語の表示（`/notenamer/ja/` は常に日本語、`/notenamer/ko/` は常に韓国語、`?lang=en` / `?lang=ja` / `?lang=ko` で切り替え）。韓国語の既定の音名は 도레미。記事と情報ページも英語・日本語・韓国語（`/notenamer/ko/<slug>/`）
+- **Recent scores**: the last 10 scores are kept in the browser (IndexedDB) with their title (from the MusicXML, or the date and time; click to rename), tempo, and transposition. Installable PWA. English / Japanese UI (`/sheetmusicfingerings/ja/` is always Japanese; `?lang=en` / `?lang=ja` override)
+  最近の楽譜：最近開いた 10 曲を、タイトル（MusicXML から、なければ日時。クリックで変更）・テンポ・移調と一緒にブラウザ（IndexedDB）に保存。ホーム画面に追加可能。英語・日本語の表示（`/sheetmusicfingerings/ja/` は常に日本語、`?lang=en` / `?lang=ja` で切り替え）
 
 ## Requirements / 動作環境
 
@@ -87,16 +87,16 @@ file / photo ──► page canvas (PDF.js for PDF) ──► RGBA pixels
 - サイトは Cloudflare で配信しており、運用・セキュリティのために標準的なアクセスログ（IP アドレス、日時、アクセスしたページやファイル）が記録されます。閲覧数は Cookie を使わない Cloudflare Web Analytics で集計しています。
 - Cookie のバナーで「すべて同意」を選んだ場合に限り、Google アナリティクス（Cloudflare Zaraz 経由。Cloudflare のサーバーから IP アドレスの末尾を削って送信）でアプリの使われ方（見たページと時間、押したボタンと変えた設定、再生した時間、読み取ったファイルの種類・数・結果）を記録します。楽譜のタイトル・ファイル名・内容は送りません。選択はページ下の「Cookie の設定」から変えられます。
 
-The same notice is shown in the app under ⚙ → **Privacy**. The full privacy policy is at `/notenamer/privacy/` (Japanese: `/notenamer/ja/privacy/`), and the operator information is at `/notenamer/about/`.
-アプリ内の ⚙ → **プライバシー** でも同じ内容を表示しています。プライバシーポリシーは `/notenamer/ja/privacy/`、運営者情報は `/notenamer/ja/about/` にあります。
+The same notice is shown in the app under ⚙ → **Privacy**. The full privacy policy is at `/sheetmusicfingerings/privacy/` (Japanese: `/sheetmusicfingerings/ja/privacy/`), and the operator information is at `/sheetmusicfingerings/about/`.
+アプリ内の ⚙ → **プライバシー** でも同じ内容を表示しています。プライバシーポリシーは `/sheetmusicfingerings/ja/privacy/`、運営者情報は `/sheetmusicfingerings/ja/about/` にあります。
 
 ## Project structure / 構成
 
 ```
 public/
   _headers                      # security headers (CSP, Permissions-Policy)
-  404.html                      # page for unknown URLs under /notenamer/ (status 404)
-  notenamer/
+  404.html                      # page for unknown URLs under /sheetmusicfingerings/ (status 404)
+  sheetmusicfingerings/
     index.html                  # the app (HTML / CSS / JS, English and Japanese text)
     omr-worker.mjs              # Web Worker: downloads and caches the engine, runs homr in Pyodide
     score-model.mjs             # MusicXML <-> editable notes (ticks, measures, staves), and back to MusicXML
@@ -106,11 +106,9 @@ public/
       pyodide/ ort/ models/ tesseract/ homr.zip manifest.json
     vendor/                     # OpenSheetMusicDisplay and PDF.js (copied by scripts/build-engine.py)
     ja/index.html               # Japanese page, generated from index.html (do not edit)
-    ko/index.html               # Korean page, generated from index.html (do not edit)
-    guide/ note-name-chart/ reading-notes/ sharps-and-flats/ faq/ photo-tips/ fix-errors/
-                                # guide articles, generated from scripts/pages/ (do not edit)
+    guide/ faq/                 # guide articles, generated from scripts/pages/ (do not edit)
     guide/img/                  # screenshots and sample pictures for the articles (scripts/render-guide-images.mjs)
-    about/ privacy/ ja/<slug>/ ko/<slug>/  # info pages and the Japanese / Korean articles, generated from scripts/pages/ (do not edit)
+    about/ privacy/ ja/<slug>/  # info pages and the Japanese articles, generated from scripts/pages/ (do not edit)
     sitemap.xml                 # generated by scripts/build-pages.mjs (do not edit)
     sw.js                       # Service Worker (network first; engine files cache first)
     manifest.json  icons/  og-image.png
@@ -119,19 +117,18 @@ engine/python/                  # the browser glue for homr (packed into engine/
   smp_omr.py                    #   entry point: pixels → MusicXML, progress, no file I/O or title OCR
   onnxruntime/__init__.py       #   the part of the onnxruntime API homr uses, on top of onnxruntime-web
 scripts/
-  build-engine.py               # builds public/notenamer/engine/<version>/, vendor/, THIRD_PARTY_LICENSES.md
+  build-engine.py               # builds public/sheetmusicfingerings/engine/<version>/, vendor/, THIRD_PARTY_LICENSES.md
   build-ja.mjs  build-pages.mjs  pages/   # pages/<slug>.mjs: one article or info page each (English and Japanese)
-  pages/data/photo-results.json # measured by render-guide-images.mjs, used by pages/photo-tips.mjs
-  render-guide-images.mjs       # screenshots + photo-variant measurements for the articles
+  render-guide-images.mjs       # screenshots for the articles
   update-third-party-licenses.mjs
   og-image.html  render-og-image.mjs  render-icons.mjs
-wrangler.jsonc                  # Cloudflare Workers (static assets, route ktkwmr.com/notenamer*)
+wrangler.jsonc                  # Cloudflare Workers (static assets, route ktkwmr.com/sheetmusicfingerings*)
 CLAUDE.md                       # instructions for Claude Code
 docs/baseline-status.md         # status of the shared web app baseline items
 ```
 
-This is the ninth app on `ktkwmr.com`. Its Worker only serves `/notenamer/*`; the domain root (`/`, `robots.txt`, the root `sitemap.xml`, and 404 for other paths) belongs to the `ktkwmr-home` Worker ([ktkwmr/ktkwmr.com](https://github.com/ktkwmr/ktkwmr.com)), so this app does not depend on any other app.
-`ktkwmr.com` の 9 つ目のアプリです。この Worker は `/notenamer/*` だけを配信し、ドメイン直下は `ktkwmr-home` の Worker（ktkwmr/ktkwmr.com）が持っています。
+This app shares the domain `ktkwmr.com` with other apps. Its Worker only serves `/sheetmusicfingerings/*`; the domain root (`/`, `robots.txt`, the root `sitemap.xml`, and 404 for other paths) belongs to the `ktkwmr-home` Worker ([ktkwmr/ktkwmr.com](https://github.com/ktkwmr/ktkwmr.com)), so this app does not depend on any other app.
+ドメイン `ktkwmr.com` をほかのアプリと共有しています。この Worker は `/sheetmusicfingerings/*` だけを配信し、ドメイン直下は `ktkwmr-home` の Worker（ktkwmr/ktkwmr.com）が持っています。
 
 When you load a script or data from a new external host, add it to the `Content-Security-Policy` in `public/_headers`, or the browser will block it. With COEP, a cross-origin script also needs CORS. Also update the privacy text.
 新しい外部サイトからスクリプトやデータを読み込むときは、`public/_headers` の CSP にそのホストを追加してください。COEP のため、別オリジンのスクリプトは CORS も必要です。プライバシーの説明も同時に直します。
@@ -139,7 +136,7 @@ When you load a script or data from a new external host, add it to the `Content-
 ## Development / 開発
 
 ```sh
-npx wrangler dev        # http://localhost:8787/notenamer/ (also runs the generators and applies _headers)
+npx wrangler dev        # http://localhost:8787/sheetmusicfingerings/ (also runs the generators and applies _headers)
 ```
 
 Use `wrangler dev` rather than a plain static server: the app needs the headers in `public/_headers` (CSP and the other security headers). `file://` does not work. After editing a file, restart `wrangler dev` (it keeps serving the old ETag). On Windows PowerShell, use `npx.cmd` if `npx` is blocked.
@@ -171,22 +168,22 @@ The app is served with Cloudflare Workers static assets. With Workers Builds con
 
 ## Generated files / 生成ファイル
 
-Edit only `public/notenamer/index.html`, `omr-worker.mjs`, `score-model.mjs`, `editor.mjs`, `sw.js`, `engine/python/`, and `scripts/`. These files are generated and must not be edited by hand:
+Edit only `public/sheetmusicfingerings/index.html`, `omr-worker.mjs`, `score-model.mjs`, `editor.mjs`, `sw.js`, `engine/python/`, and `scripts/`. These files are generated and must not be edited by hand:
 
-- `public/notenamer/ja/index.html`, `ko/index.html` – from `index.html` (Japanese and Korean `<head>` in `scripts/build-ja.mjs`, UI text from `I18N.ja` / `I18N.ko`)
-- the guide articles, `about/`, `privacy/`, their `ja/` and `ko/` versions, and `sitemap.xml` – from `scripts/pages/`
-- `guide/img/` and `scripts/pages/data/photo-results.json` – from `scripts/render-guide-images.mjs`
+- `public/sheetmusicfingerings/ja/index.html` – from `index.html` (Japanese `<head>` in `scripts/build-ja.mjs`, UI text from `I18N.ja`)
+- the guide articles, `about/`, `privacy/`, their `ja/` versions, and `sitemap.xml` – from `scripts/pages/`
+- `guide/img/` – from `scripts/render-guide-images.mjs`
 - `engine/<version>/`, `vendor/`, `THIRD_PARTY_LICENSES.md` – from `scripts/build-engine.py`
 
 ```sh
-node scripts/build-ja.mjs             # regenerate ja/index.html and ko/index.html
+node scripts/build-ja.mjs             # regenerate ja/index.html
 node scripts/build-pages.mjs          # regenerate the articles, info pages, and sitemap.xml
 node scripts/build-ja.mjs --check     # exit 1 if out of date (same for build-pages.mjs)
 python3 scripts/build-engine.py --check  # check that every engine file is present and under 25 MiB
 ```
 
 The first two run automatically on `wrangler deploy` / `wrangler dev` and on push to `main` (GitHub Actions).
-編集するのは `index.html`・`omr-worker.mjs`・`score-model.mjs`・`editor.mjs`・`sw.js`・`engine/python/`・`scripts/` だけです。日本語・韓国語のページ・情報ページ・`sitemap.xml` は生成ファイル、`engine/`・`vendor/`・`THIRD_PARTY_LICENSES.md` は `scripts/build-engine.py` が作ります。
+編集するのは `index.html`・`omr-worker.mjs`・`score-model.mjs`・`editor.mjs`・`sw.js`・`engine/python/`・`scripts/` だけです。日本語のページ・情報ページ・`sitemap.xml` は生成ファイル、`engine/`・`vendor/`・`THIRD_PARTY_LICENSES.md` は `scripts/build-engine.py` が作ります。
 
 ## Images / 画像
 
@@ -195,29 +192,24 @@ npm install --no-save playwright && npx playwright install chromium
 node scripts/render-og-image.mjs      # og-image.png from scripts/og-image.html
 node scripts/render-icons.mjs         # PNG icons from icons/icon.svg
 npx wrangler dev                      # in another terminal, then:
-node scripts/render-guide-images.mjs  # article screenshots and the photo-tips measurements (10–20 min)
+node scripts/render-guide-images.mjs  # article screenshots
 ```
 
-`render-guide-images.mjs` draws a sample score (Ode to Joy, public domain) with the app's OpenSheetMusicDisplay, reads it in the app, and takes the screenshots in English, Japanese, and Korean (`--lang ko --only shots` for one language). It also makes tilted, blurred, … versions of the page, reads each one, and writes how many notes were right to `scripts/pages/data/photo-results.json`. Run it again when the app's look changes, then `node scripts/build-pages.mjs`. If the new results no longer match the text of the photo-tips article, the build stops and says so.
-画面が変わったら `render-guide-images.mjs` で記事の画面写真を撮り直します。撮り方の比較（写真ごとの読み取り結果）も測り直し、結果が記事の文章と合わなくなったら `build-pages.mjs` が止まります。
+`render-guide-images.mjs` draws the sample score with the app's OpenSheetMusicDisplay, reads it in the app, and takes the screenshots in English and Japanese. Run it again when the app's look changes.
+画面が変わったら `render-guide-images.mjs` で記事の画面写真を撮り直します。
 
 ## Guide articles / ガイド記事
 
 | Slug | Article |
 |---|---|
-| `guide` | How to use the app, with screenshots / 使い方ガイド / 사용 가이드 |
-| `note-name-chart` | Note names in different languages (from the app's own name tables) / 音名の対応表 |
-| `reading-notes` | Reading notes on the treble and bass staff (pictures made with the app's names) / 五線譜の音の読み方 |
-| `sharps-and-flats` | Sharps, flats, and key signatures (computed key table) / ♯・♭と調号の読み方 |
+| `guide` | How to use the app, with screenshots / 使い方ガイド |
 | `faq` | FAQ / よくある質問 |
-| `photo-tips` | Photographing sheet music (six photos of one page, measured) / 撮り方のコツ |
-| `fix-errors` | Finding and fixing reading mistakes / 読み取りミスの直し方 |
 
-Values that the app also uses (the name tables, the number of files read at once) are read from `index.html` by `scripts/pages/parts.mjs`, so the articles follow the app. Each article is written in English, Japanese, and Korean (separate text for each, not translated string by string). Article changes go through a pull request and are read on the preview URL before merging (`docs/article-review.md`).
-アプリと共通の値（音名の表・一度に読み取れるファイル数）はアプリのファイル（`note-names.mjs`・`index.html`）から読み込みます。記事は英語・日本語・韓国語で書きます。記事の変更は PR のプレビューで人が読んでからマージします（`docs/article-review.md`）。
+Photo tips and fixing reading mistakes are linked to the Sheet Music Player articles (the same reading engine and editor) instead of being copied. The fingering chart articles are planned in [docs/handoff.md](docs/handoff.md). Article changes go through a pull request and are read on the preview URL before merging (`docs/article-review.md`).
+撮り方のコツと読み取りミスの直し方は、複製せずに Sheet Music Player の記事へリンクします。運指表の記事の計画は `docs/handoff.md` にあります。記事の変更は PR のプレビューで人が読んでからマージします（`docs/article-review.md`）。
 
 ## License / ライセンス
 
-[GNU Affero General Public License v3](LICENSE) © 2026 ktkwmr — the same license as [homr](https://github.com/liebharc/homr), whose code runs in the app. The libraries the app includes and their licenses are listed in [`THIRD_PARTY_LICENSES.md`](public/notenamer/THIRD_PARTY_LICENSES.md).
+[GNU Affero General Public License v3](LICENSE) © 2026 ktkwmr — the same license as [homr](https://github.com/liebharc/homr), whose code runs in the app. The libraries the app includes and their licenses are listed in [`THIRD_PARTY_LICENSES.md`](public/sheetmusicfingerings/THIRD_PARTY_LICENSES.md).
 
-アプリの中で動く [homr](https://github.com/liebharc/homr) に合わせ、[GNU AGPL v3](LICENSE) で公開しています。同梱しているライブラリとそのライセンスは [`THIRD_PARTY_LICENSES.md`](public/notenamer/THIRD_PARTY_LICENSES.md) にあります。
+アプリの中で動く [homr](https://github.com/liebharc/homr) に合わせ、[GNU AGPL v3](LICENSE) で公開しています。同梱しているライブラリとそのライセンスは [`THIRD_PARTY_LICENSES.md`](public/sheetmusicfingerings/THIRD_PARTY_LICENSES.md) にあります。

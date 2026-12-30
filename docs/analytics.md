@@ -6,9 +6,9 @@
 
 ## しくみ
 
-- `index.html`・記事のページ（`scripts/pages/layout.mjs`）・`public/404.html` の `<head>` で `/cdn-cgi/zaraz/i.js`（Zaraz）と `/notenamer/usage-events.js` を読む。
+- `index.html`・記事のページ（`scripts/pages/layout.mjs`）・`public/404.html` の `<head>` で `/cdn-cgi/zaraz/i.js`（Zaraz）と `/sheetmusicfingerings/usage-events.js` を読む。
   Zaraz の「Auto-inject script」は切ってあるので、Zaraz が動くのはこのタグを書いたページだけ。
-- `usage-events.js`（ベースラインの `templates/public/__slug__/usage-events.js` のコピー。違うのは `PREFIX` だけ）: すべてのボタン・リンクのタップ（`nn_tap`）、設定の変更（`nn_change`）、ページが見えていた時間（`nn_engaged`）を送る。`window.usage.track(name, params)`（→ `nn_<name>`）と `window.usage.playing(on)`（音が鳴っている時間）をアプリに渡す。フッターの「Cookie の設定」（`.cookie-settings`）で `zaraz.showConsentModal()` を開く。
+- `usage-events.js`（ベースラインの `templates/public/__slug__/usage-events.js` のコピー。違うのは `PREFIX` だけ）: すべてのボタン・リンクのタップ（`smf_tap`）、設定の変更（`smf_change`）、ページが見えていた時間（`smf_engaged`）を送る。`window.usage.track(name, params)`（→ `smf_<name>`）と `window.usage.playing(on)`（音が鳴っている時間）をアプリに渡す。フッターの「Cookie の設定」（`.cookie-settings`）で `zaraz.showConsentModal()` を開く。
 - アプリの主な機能のイベントは `index.html` の `addFilesNow()`・`openMusicXml()`・読み取り（Sheet Music Player の `smp_open`・`smp_read` と同じ）・再生・`printNow()`・`savePngs()`・`sharePngs()`・MusicXML の保存（`track()` → `window.usage.track`）。
 - Zaraz がないとき（`wrangler dev`、workers.dev のプレビュー、ブラウザがブロック）は何も送らない。`i.js` が 404 になるだけで、アプリは動く。
 - 同じオリジン（`/cdn-cgi/zaraz/…`）なので CSP・COEP は変えていない。Zaraz が GA4 に送るのは Cloudflare のサーバーからで、ブラウザは Google に直接つながない。
@@ -23,15 +23,15 @@
 
 | イベント | パラメーター | いつ |
 |---|---|---|
-| `nn_tap` | `button` | ボタン・リンク・タブを押したとき。名前は `data-track`、要素の `id`、`data-i18n`（`data-i18n-attr`）のキー（上にある id を `id:キー` の形で前に付ける）、リンクは `link:/notenamer/guide/` や `link:github.com`、「Cookie の設定」は `cookie-settings`、それ以外は「上にある id:クラス名」。アプリが自分で起こすクリック（ダウンロードなど）は数えない |
-| `nn_change` | `control`, `value`, `files` | セレクト・スライダー（離したとき）・数値・チェックボックス（`on`/`off`）・ラジオを変えたとき。ファイルを選んだときは `value` が拡張子（複数は `+`）・`files` が数。名前の付け方は `nn_tap` と同じ |
-| `nn_engaged` | `seconds`, `play_seconds` | ページが隠れたとき・閉じたとき。前回から、ページが見えていた秒数と音が鳴っていた秒数 |
-| `nn_open` | `via`（file / camera）, `kind`（image / pdf / xml / mxl / other、複数は `+`）, `files` | ファイルを選んだとき |
-| `nn_read` | `result`（ok / cancel / image / pdf / no-staff / unsupported / download / memory / render / xml / error）, `kind`, `files`, `pages`, `seconds`, `tempo`（テンポの取り方）, `system`（音名の書き方） | 読み取り（MusicXML を開くのも含む）が終わったとき |
-| `nn_nosound` | `reason`（interrupted / no-clock / stalled / create / start）, `times`（続けて何回目か） | ▶ で音が出なかった・止まったとき（`audioFailed`） |
-| `nn_export` | `type`（musicxml / print / png / share）, `result`（ok / share / file / link / copied / cancel / error）, `pages`, `system` | 印刷・画像の保存・共有・MusicXML の保存 |
+| `smf_tap` | `button` | ボタン・リンク・タブを押したとき。名前は `data-track`、要素の `id`、`data-i18n`（`data-i18n-attr`）のキー（上にある id を `id:キー` の形で前に付ける）、リンクは `link:/sheetmusicfingerings/guide/` や `link:github.com`、「Cookie の設定」は `cookie-settings`、それ以外は「上にある id:クラス名」。アプリが自分で起こすクリック（ダウンロードなど）は数えない |
+| `smf_change` | `control`, `value`, `files` | セレクト・スライダー（離したとき）・数値・チェックボックス（`on`/`off`）・ラジオを変えたとき。ファイルを選んだときは `value` が拡張子（複数は `+`）・`files` が数。名前の付け方は `smf_tap` と同じ |
+| `smf_engaged` | `seconds`, `play_seconds` | ページが隠れたとき・閉じたとき。前回から、ページが見えていた秒数と音が鳴っていた秒数 |
+| `smf_open` | `via`（file / camera）, `kind`（image / pdf / xml / mxl / other、複数は `+`）, `files` | ファイルを選んだとき |
+| `smf_read` | `result`（ok / cancel / image / pdf / no-staff / unsupported / download / memory / render / xml / error）, `kind`, `files`, `pages`, `seconds`, `tempo`（テンポの取り方）, `system`（音名の書き方） | 読み取り（MusicXML を開くのも含む）が終わったとき |
+| `smf_nosound` | `reason`（interrupted / no-clock / stalled / create / start）, `times`（続けて何回目か） | ▶ で音が出なかった・止まったとき（`audioFailed`） |
+| `smf_export` | `type`（musicxml / print / png / share）, `result`（ok / share / file / link / copied / cancel / error）, `pages`, `system` | 印刷・画像の保存・共有・MusicXML の保存 |
 
-イベント名を足すときは `nn_` で始める（GA4 はドメインで 1 つなので、アプリで分けるため）。パラメーターの名前はほかのアプリと同じものを使い回す（GA4 のカスタム定義はディメンション・指標それぞれ 50 個まで）。
+イベント名を足すときは `smf_` で始める（GA4 はドメインで 1 つなので、アプリで分けるため）。パラメーターの名前はほかのアプリと同じものを使い回す（GA4 のカスタム定義はディメンション・指標それぞれ 50 個まで）。
 
 ## 設定（Cloudflare・GA4）
 

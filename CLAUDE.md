@@ -1,11 +1,17 @@
-# Note Namer
+# Sheet Music Fingerings
 
-楽譜の写真・画像・PDFを、ブラウザ内の光学楽譜認識（homr）で読み取り、すべての音符に音名（ドレミ・C D E・도레미など）を付けた楽譜を表示・印刷・保存・共有する Web アプリ（開発中）。公開予定の URL: https://ktkwmr.com/notenamer/ （日本語: /notenamer/ja/）
+楽譜の写真・画像・PDF・MusicXML を、ブラウザ内の光学楽譜認識（homr）で読み取り、選んだ楽器（リコーダー・サックス）の運指図をすべての音符の下に付けて表示・印刷・保存・共有する Web アプリ（開発中。いまは音名だけを付ける）。公開予定の URL: https://ktkwmr.com/sheetmusicfingerings/ （日本語: /sheetmusicfingerings/ja/）
 構成・開発・デプロイの詳細は README.md、仕様と作業手順は `docs/handoff.md`（引き継ぎ資料）を参照。
 
 ## 流用元
-- ktkwmr/SheetMusicPlayer の main（コミット `c9bd5ee`）をファイルだけコピーして作った（git の履歴は引き継いでいない）。読み取りエンジン・補正処理（`score-model.mjs`）・編集画面は 2 か所で維持する。どちらかで直した不具合は、もう一方にも移植する案を PR で出す。
+- アプリ全体: ktkwmr/NoteNamer の main（コミット `0c5c461`）をファイルだけコピーして作った（git の履歴は引き継いでいない）。NoteNamer は ktkwmr/SheetMusicPlayer のコピー。読み取りエンジン・補正処理（`score-model.mjs`）・編集画面・再生は各アプリで維持する。どれかで直した不具合は、ほかにも移植する案を PR で出す。
+- パート分割（PR 3 で移植する）: ktkwmr/PartPracticePlayer の main（コミット `de03f75`）の `parts.mjs`・`tests/parts.test.mjs`・パート選択の画面。移植したら `fragments.mjs` は消して `parts.mjs` に一本化する。
+- アプリ同士は依存させない。エンジンも URL で共用せず、アプリごとに持つ。
 - 内部の名前（`engine/python/smp_omr.py` など）は流用元のまま残している。
+
+## 運指データ
+- `docs/fingerings.json` を使い、記憶で書き足したり直したりしない。間違いに気づいたら、根拠の資料を添えて報告する。
+- 残っている作業は `docs/todo.md`。PR ごとに止まって確認を求める（`docs/handoff.md` の作業手順）。
 
 ## 共通ベースライン
 - 独自機能以外の共通項目は ktkwmr/webapp-baseline（非公開）の WEBAPP_BASELINE.md に従う。
@@ -17,22 +23,22 @@
 - 独自機能（読み取りエンジン・楽譜表示・再生・テンポ検出）の変更だけなら追記は不要。
 
 ## このアプリの値
-- スラッグ: `notenamer` / ドメイン: `ktkwmr.com` / 言語: en（既定）+ ja（`/ja/`）+ ko（`/ko/`。記事・about・privacy も `/ko/<slug>/`。2026-12-07）
+- スラッグ: `sheetmusicfingerings` / ドメイン: `ktkwmr.com` / 言語: en（既定）+ ja（`/ja/`）
 - 運営者: ktkwmr / 問い合わせ: ktkwmrdev@gmail.com（公開用）・GitHub Issues
 - Cloudflare Web Analytics token: `5c53079cb9a64d819d1ca53e8533ca63`（ほかのアプリと同じサイト）
-- ホスティング: Cloudflare Workers 静的アセット。ドメインの 9 つ目のアプリなので、別 Worker に Route `ktkwmr.com/notenamer*` だけを割り当てる（ベースライン §0 の A）。
-  ドメイン直下（`/` のトップページ、`robots.txt`、ルートの `sitemap.xml`、ルートの 404）は別リポジトリ `ktkwmr/ktkwmr.com`（Worker `ktkwmr-home`、ルート `ktkwmr.com/*`）にある。ほかのアプリには依存しない。このアプリの sitemap は `/notenamer/sitemap.xml`。
+- ホスティング: Cloudflare Workers 静的アセット。同じドメインのほかのアプリとは別の Worker に Route `ktkwmr.com/sheetmusicfingerings*` だけを割り当てる（ベースライン §0 の A）。
+  ドメイン直下（`/` のトップページ、`robots.txt`、ルートの `sitemap.xml`、ルートの 404）は別リポジトリ `ktkwmr/ktkwmr.com`（Worker `ktkwmr-home`、ルート `ktkwmr.com/*`）にある。ほかのアプリには依存しない。このアプリの sitemap は `/sheetmusicfingerings/sitemap.xml`。
 - ライセンス: **AGPL-3.0**（ベースラインの MIT ではない）。アプリの中で homr（AGPL-3.0）の Python コードを配信・実行するため、同じライセンスにしている。
 - 対応環境: 動作確認は PC の Chrome・Edge 137 以降、iPhone の Safari（iOS 27.2、読み取り → 再生まで。COEP `credentialless` の下でも動いた）、Android の Chrome。エンジンに JSPI が必要で、ないブラウザでは案内を出す（`supported` は `WebAssembly.Suspending` の有無で判定）。JSPI は Firefox 153・Mac／iPad の Safari 27 にも入ったが、これらでは未確認。動作を確かめたら README・記事（`guide`・`faq`）・アプリの文言（`err.unsupported`、JSON-LD の `browserRequirements`）を一緒に直す。
 
 ## ルール
-- 手で編集するのは `public/notenamer/index.html`・`omr-worker.mjs`・`score-model.mjs`・`fragments.mjs`・`note-names.mjs`・`export-pages.mjs`・`editor.mjs`・`sw.js`、`engine/python/`、`scripts/`。
+- 手で編集するのは `public/sheetmusicfingerings/index.html`・`omr-worker.mjs`・`score-model.mjs`・`fragments.mjs`・`note-names.mjs`・`export-pages.mjs`・`editor.mjs`・`sw.js`、`engine/python/`、`scripts/`。
   生成ファイルは編集しない:
-  - `public/notenamer/ja/index.html`・`ko/index.html`、記事と情報ページ（`guide/` など・`about/`・`privacy/` とその `ja/`・`ko/`）、`sitemap.xml`、見本の楽譜 `sample/ode-to-joy*.musicxml`（`scripts/sample-score.mjs`）→ `node scripts/build-ja.mjs`・`node scripts/build-pages.mjs`（`--check` で確認）
-  - `public/notenamer/guide/img/`、`scripts/pages/data/photo-results.json` → `node scripts/render-guide-images.mjs`（`npx wrangler dev` を起動してから。10〜20 分）
-  - `public/notenamer/engine/<version>/`、`vendor/`、`THIRD_PARTY_LICENSES.md` → `python3 scripts/build-engine.py`（`--check` で確認。`engine/python/` だけを変えたときは `--homr-only` で `homr.zip` と manifest だけを作り直せる）
-- 画面の文言は `index.html` の `I18N`（en / ja / ko。キーは 3 言語でそろえる。`build-ja.mjs` が確かめる）に書き、要素には `data-i18n` / `data-i18n-html` / `data-i18n-attr` を付ける。JS で作る文言は `t()` を使う。子要素を持つ要素に `data-i18n` は付けない（`build-ja.mjs` が止まる）。
-- **読み取りエンジン（engine/<version>/）の中身を変えたら、必ずバージョンを上げる**（`build-engine.py` の `VERSION`、`omr-worker.mjs` の `ENGINE_VERSION`、`index.html` の `engine/<version>/` と `caches.has("notenamer-engine-<version>")`）。エンジンはキャッシュ優先なので、同じバージョンのまま中身を変えると利用者のブラウザは古いファイルを使い続ける。古いバージョンのフォルダは消す。
+  - `public/sheetmusicfingerings/ja/index.html`、記事と情報ページ（`guide/`・`faq/`・`about/`・`privacy/` とその `ja/`）、`sitemap.xml`、見本の楽譜 `sample/ode-to-joy*.musicxml`（`scripts/sample-score.mjs`）→ `node scripts/build-ja.mjs`・`node scripts/build-pages.mjs`（`--check` で確認）
+  - `public/sheetmusicfingerings/guide/img/` → `node scripts/render-guide-images.mjs`（`npx wrangler dev` を起動してから）
+  - `public/sheetmusicfingerings/engine/<version>/`、`vendor/`、`THIRD_PARTY_LICENSES.md` → `python3 scripts/build-engine.py`（`--check` で確認。`engine/python/` だけを変えたときは `--homr-only` で `homr.zip` と manifest だけを作り直せる）
+- 画面の文言は `index.html` の `I18N`（en / ja。キーは 2 言語でそろえる。`build-ja.mjs` が確かめる）に書き、要素には `data-i18n` / `data-i18n-html` / `data-i18n-attr` を付ける。JS で作る文言は `t()` を使う。子要素を持つ要素に `data-i18n` は付けない（`build-ja.mjs` が止まる）。
+- **読み取りエンジン（engine/<version>/）の中身を変えたら、必ずバージョンを上げる**（`build-engine.py` の `VERSION`、`omr-worker.mjs` の `ENGINE_VERSION`、`index.html` の `engine/<version>/` と `caches.has("sheetmusicfingerings-engine-<version>")`）。エンジンはキャッシュ優先なので、同じバージョンのまま中身を変えると利用者のブラウザは古いファイルを使い続ける。古いバージョンのフォルダは消す。
 - homr の Python ファイルは変更しない。ブラウザ用の差し替えは `engine/python/smp_omr.py`（入口・進捗・タイトル OCR の無効化）と `engine/python/onnxruntime/`（onnxruntime-web への橋渡し）で行う。homr を更新したら、テスト用の楽譜（スキャン・写真、単旋律・大譜表）で結果を確かめる。int8 量子化は homr 0.7.0 でだけ確認済み。homr 0.7.1（認識モデル 509）と main（2026-11-20、モデル 566）を試したところ、1番／2番かっこは読めるようになった（Arabesque の写真で確認）が、`photo-tips` の写真のうち傾き・ぼけ・小さい写真で 0.7.0 より大きく悪くなった（傾き 91→62%、ぼけ 63→4%（4分音符を 8分音符と読み、拍子も読み違える）、小さい 100→88%。元の精度のモデルでも同じ）ので、上げていない。上げるときは、まずネイティブ（`pip install homr==<版>`）で `photo-tips` の写真を測る。
 - iPhone・iPad では CPython（Pyodide）が WebKit の不具合よけに wasm-gc のトランポリンを使わず JavaScript のトランポリンに切り替え、JSPI が止まれなくなる（「JavaScript frames found between WebAssembly.Suspending and WebAssembly.promising」、2 回目以降は Pyodide が壊れて「undefined is not an object (evaluating 'l[0]')」）。`omr-worker.mjs` の `withoutAppleMobileCheck` で、`loadPyodide` の間だけ iOS の判定を外している。Pyodide を更新したら、`pyodide.asm.mjs` の `getPyEMTrampolinePtr` の判定が変わっていないか確かめる（Playwright の Chromium で iPhone の userAgent にすると再現・確認できる）。
 - メモリ（iPhone で「メモリが足りなくなりました」が出やすい）: WebAssembly のヒープは一度増えると縮まないので、ピークを抑える。`omr-worker.mjs` で、homr がページごとに作る分割モデルのセッションを使い回し（作り直すと 1 回読むごとに増える）、onnxruntime のメモリアリーナ・メモリパターンを切り、分割モデルに 8 枚ずつ渡されるタイルを `SEGNET_BATCH`（2）枚ずつに分けて流し、ページを読むたびに Python の `gc.collect()` を呼ぶ。ページの画素は読む直前にキャンバスから取り出し、読んだらキャンバスを捨てる。メモリ不足のエラーのときは 1.5 秒待ってから新しいワーカーで 1 回だけ読み直す（Safari は止めたワーカーのメモリをすぐには返さないことがある）。メモリ不足のエラー表示にはエンジンのメッセージの最後の行を添える（`/memory|Out of bounds/` で判定しているので、本当にメモリ不足かを報告から確かめるため）。ファイルを 1 つ読み終えたら（成功・失敗とも）ワーカーを止める（`index.html` の `stopWorker`。止めないと 1 枚読んだあとも約 1.4GB を持ったままになり、次のファイルがその上に積まれて iPhone でメモリ不足になった）。onnxruntime-web（スレッド版のビルド）は最大 4GB の共有メモリ（`shared: true`）を作り、Safari は共有メモリの最大値ぶんを最初に確保するため、iPhone の PWA で起動し直した直後などに「no available backend found. ERR: [wasm] RangeError: Out of memory」で失敗した。`omr-worker.mjs` で `WebAssembly.Memory` を包み、共有メモリの最大を 1GB（`SHARED_MEMORY_MAX_PAGES`）に抑えている（写真 1 枚で約 200MB 使う）。onnxruntime を更新したら、`ort-wasm-*.mjs` がまだ `new WebAssembly.Memory` でメモリを作っているか確かめる。測り方: ワーカーの `WebAssembly.Memory` の大きさを Playwright で見る（Chromium、この写真 1 枚で Pyodide 約 330MB・onnxruntime 約 200MB）。int8 のモデルは活性の量子化の幅をバッチ全体で決めるので、`SEGNET_BATCH` を変えると読み取り結果が少し変わる（変えたら `render-guide-images.mjs --only photos` で測り直す）。
@@ -60,24 +66,22 @@
 - homr 0.7.0 は繰り返し記号・1番／2番かっこを再生ソフトが正しくたどれない形で書く（始まりの `|:` を右の小節線に書くので `:|` で曲の先頭に戻る。`:|` の直後の 1番かっこの終わりを音符のない小節に書き、大譜表では上下のパートで小節がずれる。1番かっこの終わりを読み落とすと 2番かっこも「1」になる）。読み取り結果は `fixRepeats`（`score-model.mjs`）で、`|:` を左の小節線に移し、音符のない小節を消し（小節線の記号は前の小節へ、ほかは次の小節へ。ほかのパートに音符がある 1 小節目は弱起として残す）、かっこを書き直す（`:|` で戻ったかっこのすぐ次のかっこは番号を 1 つ増やす）。新しい homr ではそれぞれ直っている。MusicXML ファイルには使わない。
 - homr は 1番／2番かっこ（五線の上の細い線）をよく読み落とす（写真の楽譜で、`:|` は読めてもかっこが出ず、繰り返しのあとも 1番かっこを弾いた）。`:|` の直後に小節があるだけでは、かっこのないふつうの繰り返しと区別できない。ただし 2番かっこはふつう 1番かっこと同じように始まる（同じ歌詞・同じ和音）ので、読み取り結果は `guessEndings`（`score-model.mjs`）で、楽譜にかっこが 1 つもなく、`:|` の小節と次の小節が「1 拍目の音の 3/4 以上が同じ」かつ「同じ位置の同じ音が全体の半分以上」のときだけ、`:|` の小節を 1番、次の小節を 2番かっこにする（「Angels We Have Heard on High」の写真で 1 拍目 100%・全体 67%、ほかの隣り合う小節は全体 24% 以下。2026-12-01）。それ以外は推測しない。読み取り結果に `<repeat` があるときは案内（`warn.repeats`）を出し、編集画面で小節番号を選んで `|:`・`:|`・`1.`・`2.` を付け外しできる（`model.measures` の `fwd`・`back`・`ending`。`buildXml` の `barlineXml` が元の小節線の記号を外して書き直す）。
 - 再生の時刻は繰り返しを展開した時刻（OSMD のカーソルの `CurrentEnrolledTimestamp`）。小節の一覧（`timeline.measures`、メトロノーム・カウントイン）も弾く順に作り、同じ小節が何度も出る（`m` が楽譜の小節の番号）。
-- `ja/index.html`・`ko/index.html` には `<base href="/notenamer/">` がある。JS で URL を組み立てるときは `location.href` ではなく `document.baseURI` を基準にする（`location.href` だと `/ja/` の下を指して 404 になる）。動的 `import()` も `importApp("x.mjs")`（`document.baseURI` 基準の絶対 URL）を使う。Safari はインラインスクリプトの `import("./x.mjs")` を `<base>` ではなくページの URL から解決するので、日本語ページで 404 になる。
+- `ja/index.html` には `<base href="/sheetmusicfingerings/">` がある。JS で URL を組み立てるときは `location.href` ではなく `document.baseURI` を基準にする（`location.href` だと `/ja/` の下を指して 404 になる）。動的 `import()` も `importApp("x.mjs")`（`document.baseURI` 基準の絶対 URL）を使う。Safari はインラインスクリプトの `import("./x.mjs")` を `<base>` ではなくページの URL から解決するので、日本語ページで 404 になる。
 - 広告（Google AdSense、パブリッシャー ID `pub-5703073140543525`）: アプリの画面（`index.html`）の `<head>` でだけ `adsbygoogle.js` を読む（記事・about・privacy・404 には入れない）。形式は自動広告のアンカー広告だけ（AdSense の管理画面で設定。自前の広告枠を画面に固定するのは AdSense の規約で PC の幅 300px 以下に限られ、時間での入れ替え（オートリフレッシュ）は禁止）。`ads.txt` と、サイトの確認用の meta はドメイン直下（`ktkwmr/ktkwmr.com`）。CSP のホストは `public/_headers` のコメント参照。広告の Cookie と外部送信はプライバシーの説明（`privacy.mjs`、アプリ内の `privacy.body`、README）に書いている。
-- 開いている楽譜は `localStorage` の `notenamer-state`、最近の楽譜（最大 10 曲）は IndexedDB の `notenamer-history` に保存する。どちらも読み込んだ値は `validScore` で検証してから使う。新しいファイルを開いたらテンポは楽譜の値に、移調は 0 に戻す。タイトルは MusicXML の `work-title`／`movement-title`、なければ読み込んだ日時（タイトルの OCR はしない）。
+- 開いている楽譜は `localStorage` の `sheetmusicfingerings-state`、最近の楽譜（最大 10 曲）は IndexedDB の `sheetmusicfingerings-history` に保存する。どちらも読み込んだ値は `validScore` で検証してから使う。新しいファイルを開いたらテンポは楽譜の値に、移調は 0 に戻す。タイトルは MusicXML の `work-title`／`movement-title`、なければ読み込んだ日時（タイトルの OCR はしない）。
 - 再生ボタンは共通ルール（ベースライン）どおり、▶／❚❚ のアイコンだけで切り替える一時停止と、■（停止して最初に戻る）。
 - 流用元にあったループ、パートの強調・消音、MIDI・MP3 の書き出し（`export.mjs`・lamejs）は MVP の画面から外した（`docs/handoff.md`）。戻すときは SheetMusicPlayer の同じコードを移植する。
 - 移調: `state.xml` は移調前のまま持ち、表示・再生・書き出しは `transposeXml` を通す。編集画面は移調した高さで表示・再生する（`model` は移調前のまま。`editor.mjs` は「表示の高さ＝model の高さ＋移調」で描き、入力は移調分を引いて model に書く。再生は `source()` が移調を足す）。
 - 音名（`note-names.mjs`）: `<pitch>` の `<step>`・`<alter>` から決める。MusicXML の `<alter>` は調号・臨時記号込みの実際の高さで、homr の出力もそうなっている（ト長調・ヘ長調の楽譜画像の読み取りで確認）。`addNoteNames` が各音符に `<lyric>` を足し、OSMD に歌詞として描かせる（休符・打楽器・タイの後ろの音には書かない。和音は高い音から `number` 1, 2, …。元の歌詞は消す）。音名は表示・印刷・書き出しのときだけ足し、`state.xml` には入れない。順番は `transposeXml` → `addNoteNames`（音名は移調後の高さ）。`note-names.mjs` を変えたら `npm test`（`tests/note-names.test.mjs`）を通し、画面でも確かめる。
-- 書き方（固定：ドレミ・C D E・Do Re Mi・도레미・ドイツ式・До Ре Ми／移動：ドレミとDo Re Miの移動ド・数字譜・Sa Re Ga。ひらがなは不要と判断して外した。移動の書き方は、`addNoteNames` がパートごとに追う `<key><fifths>` から長調の主音を決めてド・1・Sa にする。短調はラ始まり。調にない音は ♯・♭ を付ける。ドイツ式は ♯・♭ を語尾で書く（Fis・Es・B）。既定はページの言語から（`defaultSystem`：日本語はドレミ（カタカナ）、韓国語は 도레미、ほかは C D E）とクレジットの表示は `localStorage` の `notenamer-prefs`（楽譜ごとではない）。音名の大きさは固定（OSMD の `LyricsHeight` = `NAME_HEIGHT`。大きさの切り替えは不要と判断して外した）。音名がつぶれないよう、`setNameRules` で歌詞の余白と音符の間隔を広げている（画面と A4 のページで共通）。
-- 楽譜を開いていないとき（初回・クリアのあと）は、見本 `sample/ode-to-joy.musicxml`（日本語ページは `-ja`、韓国語ページは `-ko`）を表示する（`showSample`）。エンジンはダウンロードしない。`state.sample` の間は保存しない（`saveState` が何もしない。最近の楽譜にも入らない）、「クリア」は押せない。ファイルを開くと入れ替わる。
-- 印刷・画像・共有（`export-pages.mjs`）: 画面とは別の OSMD を `pageFormat: "A4_P"`（`PAGE_ZOOM` 0.8、余白を詰める）で描き、ページごとの SVG の下にタイトル・ページ番号・「Note Namer で作成」（`prefs.credit` で消せる）を入れる。印刷は `#printArea` にページを入れ、`html.printing` の間だけそれ以外を隠す。PNG は SVG をキャンバスに 2 倍で描く。共有は Web Share でページの画像を送る（画像づくりのあいだにブラウザのタップの有効期限が切れたときは、作った画像を `pagesCache` に残して「もう一度押して」と出す）。MusicXML の保存は音名を歌詞として入れた版。
-- 利用状況の計測（Cloudflare Zaraz → GA4、同意バナーで同意した人だけ。ベースライン §17）: `usage-events.js`（ベースラインの雛形のコピー。タップ `nn_tap`・設定の変更 `nn_change`・滞在時間 `nn_engaged`）と、主な機能の `track()`（`index.html` の `addFilesNow()`・`openMusicXml()`・読み取り（Sheet Music Player の `smp_open`・`smp_read` と同じ）・再生・`printNow()`・`savePngs()`・`sharePngs()`・MusicXML の保存）。楽譜の内容（タイトル・ファイル名・音符・画像・エラーの本文）は送らない。イベントを足したら `docs/analytics.md` の表と GA4 のカスタム定義、送る内容を変えたらプライバシーの説明も直す。
+- 書き方（固定：ドレミ・C D E・Do Re Mi・도레미・ドイツ式・До Ре Ми／移動：ドレミとDo Re Miの移動ド・数字譜・Sa Re Ga。ひらがなは不要と判断して外した。移動の書き方は、`addNoteNames` がパートごとに追う `<key><fifths>` から長調の主音を決めてド・1・Sa にする。短調はラ始まり。調にない音は ♯・♭ を付ける。ドイツ式は ♯・♭ を語尾で書く（Fis・Es・B）。既定はページの言語から（`defaultSystem`：日本語はドレミ（カタカナ）、韓国語は 도레미、ほかは C D E）とクレジットの表示は `localStorage` の `sheetmusicfingerings-prefs`（楽譜ごとではない）。音名の大きさは固定（OSMD の `LyricsHeight` = `NAME_HEIGHT`。大きさの切り替えは不要と判断して外した）。音名がつぶれないよう、`setNameRules` で歌詞の余白と音符の間隔を広げている（画面と A4 のページで共通）。
+- 楽譜を開いていないとき（初回・クリアのあと）は、見本 `sample/ode-to-joy.musicxml`（日本語ページは `-ja`）を表示する（`showSample`）。エンジンはダウンロードしない。`state.sample` の間は保存しない（`saveState` が何もしない。最近の楽譜にも入らない）、「クリア」は押せない。ファイルを開くと入れ替わる。
+- 印刷・画像・共有（`export-pages.mjs`）: 画面とは別の OSMD を `pageFormat: "A4_P"`（`PAGE_ZOOM` 0.8、余白を詰める）で描き、ページごとの SVG の下にタイトル・ページ番号・「Sheet Music Fingerings で作成」（`prefs.credit` で消せる）を入れる。印刷は `#printArea` にページを入れ、`html.printing` の間だけそれ以外を隠す。PNG は SVG をキャンバスに 2 倍で描く。共有は Web Share でページの画像を送る（画像づくりのあいだにブラウザのタップの有効期限が切れたときは、作った画像を `pagesCache` に残して「もう一度押して」と出す）。MusicXML の保存は音名を歌詞として入れた版。
+- 利用状況の計測（Cloudflare Zaraz → GA4、同意バナーで同意した人だけ。ベースライン §17）: `usage-events.js`（ベースラインの雛形のコピー。タップ `smf_tap`・設定の変更 `smf_change`・滞在時間 `smf_engaged`）と、主な機能の `track()`（`index.html` の `addFilesNow()`・`openMusicXml()`・読み取り（Sheet Music Player の `smp_open`・`smp_read` と同じ）・再生・`printNow()`・`savePngs()`・`sharePngs()`・MusicXML の保存）。楽譜の内容（タイトル・ファイル名・音符・画像・エラーの本文）は送らない。イベントを足したら `docs/analytics.md` の表と GA4 のカスタム定義、送る内容を変えたらプライバシーの説明も直す。
 - 外部ホストを足したら `public/_headers` の CSP と、プライバシーの説明（`scripts/pages/privacy.mjs`、アプリ内の `privacy.body`、README）を同じ PR で直す。
 - トップページ（https://ktkwmr.com/）のアプリ一覧に、このアプリの名前・説明・特徴を載せる（`ktkwmr/ktkwmr.com` の `scripts/pages/home.mjs` の `APPS`。アイコンは `ICON`。`public/robots.txt` の `Sitemap:` 行も）。ガイド記事を追加・改名・削除したとき、アプリ名・説明・アイコンを変えたときは、`ktkwmr/ktkwmr.com` に `home.mjs` を直す PR を別に出す（ベースライン §2-16）。
-- アプリの下のフッター（`index.html` の `foot.guides`、英日韓）に記事の一覧を手で書いている（このアプリはアプリの下の説明に記事の一覧がないため。ベースライン §9-14）。記事を追加・改名・削除したら、ここも直す。
-- 記事（ガイド）は 7 本・英日韓（`scripts/pages/` の `guide`・`note-name-chart`・`reading-notes`・`sharps-and-flats`・`faq`・`photo-tips`・`fix-errors`、一覧は README）。音名の表は `note-names.mjs` から、調号の表は計算で作る。五線の図（`staff-*.webp`）と印刷ページ（`page-*.webp`）も `render-guide-images.mjs` が作る（五線の図は `--only sheet`、読み取りなし）。記事の追加・変更は PR のプレビューで人間が内容を確認してからマージする（ベースライン §10-7、`docs/article-review.md`）。
+- アプリの下のフッター（`index.html` の `foot.guides`、英日）に記事の一覧を手で書いている（このアプリはアプリの下の説明に記事の一覧がないため。ベースライン §9-14）。記事を追加・改名・削除したら、ここも直す。
+- 記事（ガイド）はいま `guide`・`faq` の 2 本・英日（`scripts/pages/`）。運指表などの記事は PR 6 で作る（`docs/handoff.md`「記事と広告」。「音ごとに 1 ページ」の大量生成はしない）。`photo-tips`・`fix-errors` は Sheet Music Player、音名の記事は Note Namer のものへリンクし、複製しない（`parts.mjs` の `OTHER_APPS`。ドメイン内の似たページは AdSense の「有用性の低いコンテンツ」の一因になる）。記事には広告を入れない。記事の追加・変更は PR のプレビューで人間が内容を確認してからマージする（`docs/article-review.md`）。
   - 記事の説明（ボタン名・手順・既定値）はアプリと合わせる。速度記号の表・既定のテンポ・一度に読み取れるファイル数（`MAX_FILES`）は `scripts/pages/parts.mjs` が `index.html` から読む。画面・文言・操作を変えたら、該当する記事と画面写真（`render-guide-images.mjs`）も直す。
-  - `photo-tips`・`fix-errors` は Sheet Music Player の同じ記事とほぼ同じ文章なので、英日は canonical を Sheet Music Player の記事にし、hreflang を出さず、sitemap から外している（`sharedWith`、`layout.mjs`。ドメイン内の重複が AdSense の「有用性の低いコンテンツ」の一因になるため。2026-12-08）。韓国語はこのアプリだけなので自分の URL のまま。どちらかの記事を大きく書き換えてこのアプリ固有の内容にしたら、`sharedWith` を外す。
-  - `photo-tips` の表は実測値（`photo-results.json`）から作る。測り直して結果が本文と合わなくなると `build-pages.mjs` が止まるので、本文を直す。
   - 見本の楽譜は「歓喜の歌」（パブリックドメイン、`render-guide-images.mjs` で生成）。著作権のある曲・楽譜の画像は使わない。
 - 作業はブランチ → PR → Cloudflare のプレビュービルド確認 → squash マージ。
 - 本番サイト・Cloudflare 管理画面・外部 CDN にはこの環境から届かないことが多い。確かめられなかったことは「未確認」と書き、ユーザーに確認手順を伝える。
