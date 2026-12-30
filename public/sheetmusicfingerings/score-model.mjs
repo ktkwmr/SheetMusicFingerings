@@ -10,7 +10,7 @@
 //                fwd, back, ending }]                                    source XML (-1 for a new one)
 //             fwd / back: start |: / end :| repeat sign · ending: number of the 1st / 2nd … ending the
 //             measure is in ("" for none)
-//   parts:    [{ id, staves, clefs: { [staff]: { sign, line, octave } } }]   octave: <clef-octave-change> (tenor: -1)
+//   parts:    [{ id, transpose: { chromatic, octave } or null (<transpose> of the file), staves, clefs: { [staff]: { sign, line, octave } } }]   octave: <clef-octave-change> (tenor: -1)
 //   tracks:   [{ part, staff }]                                          one per staff (piano: right / left)
 //   notes:    [{ id, track, start, dur, midi, voice }]                    voice: the <voice> it was read from
 //             (Part Practice Player uses it to split a staff shared by two voices; new notes have none)
@@ -1083,7 +1083,7 @@ export function parseScore(xml) {
   partEls.forEach((partEl, p) => {
     let staves = 1;
     partEl.querySelectorAll("attributes staves").forEach((x) => { staves = Math.max(staves, +x.textContent || 1); });
-    model.parts.push({ id: partEl.getAttribute("id") || "P" + (p + 1), staves, clefs: {} });
+    model.parts.push({ id: partEl.getAttribute("id") || "P" + (p + 1), staves, clefs: {}, transpose: null });
     for (let s = 1; s <= staves; s++) { trackOf[p + ":" + s] = model.tracks.length; model.tracks.push({ part: p, staff: s }); }
   });
   const track = (p, staff) => {
@@ -1104,6 +1104,8 @@ export function parseScore(xml) {
         const name = el.localName;
         if (name === "attributes") {
           if (text(el, "divisions")) divisions = +text(el, "divisions");
+          const tr = kids(el, "transpose")[0];
+          if (tr && !part.transpose) part.transpose = { chromatic: Math.round(+(text(tr, "chromatic") || 0)) || 0, octave: Math.round(+(text(tr, "octave-change") || 0)) || 0 };
           el.querySelectorAll("clef").forEach((c) => {
             const s = +(c.getAttribute("number") || 1);
             if (!part.clefs[s]) part.clefs[s] = { sign: text(c, "sign") || "G", line: +(text(c, "line") || 2), octave: +(text(c, "clef-octave-change") || 0) };
@@ -1295,6 +1297,8 @@ export function buildXml(model, sourceXml, tempo) {
             const c = part.clefs[s] || (s === 1 ? { sign: "G", line: 2 } : { sign: "F", line: 4 });
             body += `<clef number="${s}"><sign>${c.sign}</sign><line>${c.line}</line>${c.octave ? `<clef-octave-change>${c.octave}</clef-octave-change>` : ""}</clef>`;
           }
+          const tr = part.transpose;
+          if (tr) body += `<transpose><chromatic>${tr.chromatic}</chromatic>${tr.octave ? `<octave-change>${tr.octave}</octave-change>` : ""}</transpose>`;
         }
         body += "</attributes>";
       }
